@@ -69,11 +69,11 @@ const Profile = () => {
         <nav className="stitch-catalog-breadcrumbs" aria-label="Breadcrumb">
           <Link to="/" className="stitch-breadcrumb-link">Home</Link>
           <span className="stitch-breadcrumb-sep">/</span>
-          <span className="stitch-breadcrumb-current">My Account</span>
+          <span className="stitch-breadcrumb-current">My account</span>
         </nav>
 
         <div className="stitch-catalog-eyebrow">
-          MEMBER DASHBOARD
+          Member dashboard
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
@@ -83,14 +83,14 @@ const Profile = () => {
                 width: "68px",
                 height: "68px",
                 borderRadius: "50%",
-                backgroundColor: "#000000",
+                backgroundColor: "var(--ink)",
                 color: "#ffffff",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: "1.4rem",
                 fontWeight: 700,
-                letterSpacing: "0.04em",
+                letterSpacing: "0.005em",
                 boxShadow: "0 4px 14px rgba(0,0,0,0.15)"
               }}
             >
@@ -98,10 +98,10 @@ const Profile = () => {
             </div>
             <div>
               <h1 className="stitch-hero-title" style={{ fontSize: "32px", margin: "0 0 4px" }}>
-                {user?.name || "Valued Member"}
+                {user?.name || "Valued member"}
               </h1>
-              <p style={{ color: "#5d5f5f", fontSize: "14px", margin: 0 }}>
-                {user?.email} • {user?.role === "admin" ? "Store Administrator" : "ShopSphere India Member"}
+              <p style={{ color: "var(--muted)", fontSize: "14px", margin: 0 }}>
+                {user?.email} • {user?.role === "admin" ? "Store administrator" : "ShopSphere India Member"}
               </p>
             </div>
           </div>
@@ -111,16 +111,16 @@ const Profile = () => {
               <Link
                 to="/admin"
                 className="stitch-sort-pill"
-                style={{ background: "#e11d48", borderColor: "#e11d48", textDecoration: "none" }}
+                style={{ background: "var(--danger)", borderColor: "var(--danger)", textDecoration: "none" }}
               >
                 <span className="material-symbols-outlined" style={{ fontSize: "16px" }}>admin_panel_settings</span>
-                <span>Admin Panel</span>
+                <span>Admin panel</span>
               </Link>
             )}
             <button
               onClick={handleLogout}
               className="stitch-filter-pill"
-              style={{ color: "#b91c1c", borderColor: "#fecaca" }}
+              style={{ color: "var(--danger)", borderColor: "var(--danger-soft)" }}
             >
               <span className="material-symbols-outlined" style={{ fontSize: "16px" }}>logout</span>
               <span>Logout</span>
@@ -136,11 +136,11 @@ const Profile = () => {
           style={{ textDecoration: "none", color: "inherit", background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: "14px", padding: "1.25rem", boxShadow: "0 2px 8px rgba(0,0,0,0.02)", display: "flex", alignItems: "center", gap: "12px", transition: "transform 0.2s" }}
         >
           <div style={{ width: "42px", height: "42px", borderRadius: "10px", background: "#f4f4f5", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <span className="material-symbols-outlined" style={{ fontSize: "22px", color: "#000" }}>package_2</span>
+            <span className="material-symbols-outlined" style={{ fontSize: "22px", color: "var(--ink)" }}>package_2</span>
           </div>
           <div>
-            <div style={{ fontSize: "11px", fontWeight: 700, color: "#8c8e8e", textTransform: "uppercase" }}>Total Orders</div>
-            <div style={{ fontSize: "18px", fontWeight: 700, color: "#000" }}>{orders.length}</div>
+            <div style={{ fontSize: "11px", fontWeight: 700, color: "var(--faint)" }}>Total orders</div>
+            <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--ink)" }}>{orders.length}</div>
           </div>
         </Link>
 
@@ -149,11 +149,11 @@ const Profile = () => {
           style={{ textDecoration: "none", color: "inherit", background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: "14px", padding: "1.25rem", boxShadow: "0 2px 8px rgba(0,0,0,0.02)", display: "flex", alignItems: "center", gap: "12px", transition: "transform 0.2s" }}
         >
           <div style={{ width: "42px", height: "42px", borderRadius: "10px", background: "#f4f4f5", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <span className="material-symbols-outlined" style={{ fontSize: "22px", color: "#e11d48" }}>favorite</span>
+            <span className="material-symbols-outlined" style={{ fontSize: "22px", color: "var(--danger)" }}>favorite</span>
           </div>
           <div>
-            <div style={{ fontSize: "11px", fontWeight: 700, color: "#8c8e8e", textTransform: "uppercase" }}>Saved Items</div>
-            <div style={{ fontSize: "18px", fontWeight: 700, color: "#000" }}>{wishlistCount}</div>
+            <div style={{ fontSize: "11px", fontWeight: 700, color: "var(--faint)" }}>Saved items</div>
+            <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--ink)" }}>{wishlistCount}</div>
           </div>
         </Link>
 
@@ -162,11 +162,11 @@ const Profile = () => {
           style={{ textDecoration: "none", color: "inherit", background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: "14px", padding: "1.25rem", boxShadow: "0 2px 8px rgba(0,0,0,0.02)", display: "flex", alignItems: "center", gap: "12px", transition: "transform 0.2s" }}
         >
           <div style={{ width: "42px", height: "42px", borderRadius: "10px", background: "#f4f4f5", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <span className="material-symbols-outlined" style={{ fontSize: "22px", color: "#000" }}>location_on</span>
+            <span className="material-symbols-outlined" style={{ fontSize: "22px", color: "var(--ink)" }}>location_on</span>
           </div>
           <div>
-            <div style={{ fontSize: "11px", fontWeight: 700, color: "#8c8e8e", textTransform: "uppercase" }}>Saved Addresses</div>
-            <div style={{ fontSize: "18px", fontWeight: 700, color: "#000" }}>{addresses.length}</div>
+            <div style={{ fontSize: "11px", fontWeight: 700, color: "var(--faint)" }}>Saved addresses</div>
+            <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--ink)" }}>{addresses.length}</div>
           </div>
         </Link>
 
@@ -175,30 +175,30 @@ const Profile = () => {
           style={{ textDecoration: "none", color: "inherit", background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: "14px", padding: "1.25rem", boxShadow: "0 2px 8px rgba(0,0,0,0.02)", display: "flex", alignItems: "center", gap: "12px", transition: "transform 0.2s" }}
         >
           <div style={{ width: "42px", height: "42px", borderRadius: "10px", background: "#f4f4f5", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <span className="material-symbols-outlined" style={{ fontSize: "22px", color: "#000" }}>payment</span>
+            <span className="material-symbols-outlined" style={{ fontSize: "22px", color: "var(--ink)" }}>payment</span>
           </div>
           <div>
-            <div style={{ fontSize: "11px", fontWeight: 700, color: "#8c8e8e", textTransform: "uppercase" }}>Default Pay</div>
-            <div style={{ fontSize: "18px", fontWeight: 700, color: "#000" }}>{paymentPrefs.preferredMethod || "UPI"}</div>
+            <div style={{ fontSize: "11px", fontWeight: 700, color: "var(--faint)" }}>Default pay</div>
+            <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--ink)" }}>{paymentPrefs.preferredMethod || "UPI"}</div>
           </div>
         </Link>
       </section>
 
       {/* Main Account Navigation Hub */}
-      <h2 style={{ fontSize: "18px", fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: "#000", marginBottom: "1rem" }}>
-        Account Management
+      <h2 style={{ fontSize: "18px", fontWeight: 700, letterSpacing: "0.005em", color: "var(--ink)", marginBottom: "1rem" }}>
+        Account management
       </h2>
 
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1.25rem", marginBottom: "3.5rem" }}>
         {[
-          { title: "My Orders", desc: "Track shipments, invoices, and reorders", icon: "package_2", link: "/orders" },
+          { title: "My orders", desc: "Track shipments, invoices, and reorders", icon: "package_2", link: "/orders" },
           { title: "Wishlist / Saved Items", desc: `View and move ${wishlistCount} saved essentials to bag`, icon: "favorite_border", link: "/wishlist" },
-          { title: "Saved Addresses", desc: "Manage home & office delivery destinations", icon: "location_on", link: "/addresses" },
-          { title: "Payment Methods", desc: "Manage UPI handles and payment preferences", icon: "payment", link: "/payment-methods" },
-          { title: "Recently Viewed", desc: "Revisit past products and lookbooks", icon: "history", link: "/recently-viewed" },
+          { title: "Saved addresses", desc: "Manage home & office delivery destinations", icon: "location_on", link: "/addresses" },
+          { title: "Payment methods", desc: "Manage UPI handles and payment preferences", icon: "payment", link: "/payment-methods" },
+          { title: "Recently viewed", desc: "Revisit past products and lookbooks", icon: "history", link: "/recently-viewed" },
           { title: "Help & Support", desc: "FAQs, tracking assistance, and warranty", icon: "help_outline", link: "/help" },
-          { title: "Contact Us", desc: "Direct concierge line and enquiry form", icon: "mail", link: "/contact" },
-          { title: "Account Settings", desc: "Update profile name, phone & change password", icon: "settings", link: "/settings" }
+          { title: "Contact us", desc: "Direct concierge line and enquiry form", icon: "mail", link: "/contact" },
+          { title: "Account settings", desc: "Update profile name, phone & change password", icon: "settings", link: "/settings" }
         ].map((tile, i) => (
           <Link
             key={i}
@@ -218,13 +218,13 @@ const Profile = () => {
             className="stitch-account-tile"
           >
             <div style={{ width: "40px", height: "40px", borderRadius: "10px", background: "#f4f4f5", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-              <span className="material-symbols-outlined" style={{ fontSize: "22px", color: "#000" }}>{tile.icon}</span>
+              <span className="material-symbols-outlined" style={{ fontSize: "22px", color: "var(--ink)" }}>{tile.icon}</span>
             </div>
             <div style={{ flexGrow: 1 }}>
-              <h3 style={{ fontSize: "15px", fontWeight: 700, margin: "0 0 2px", color: "#000" }}>{tile.title}</h3>
-              <p style={{ fontSize: "12px", color: "#5d5f5f", margin: 0, lineHeight: 1.4 }}>{tile.desc}</p>
+              <h3 style={{ fontSize: "15px", fontWeight: 700, margin: "0 0 2px", color: "var(--ink)" }}>{tile.title}</h3>
+              <p style={{ fontSize: "12px", color: "var(--muted)", margin: 0, lineHeight: 1.4 }}>{tile.desc}</p>
             </div>
-            <span className="material-symbols-outlined" style={{ fontSize: "18px", color: "#8c8e8e", alignSelf: "center" }}>
+            <span className="material-symbols-outlined" style={{ fontSize: "18px", color: "var(--faint)", alignSelf: "center" }}>
               arrow_forward
             </span>
           </Link>
@@ -233,19 +233,19 @@ const Profile = () => {
 
       {/* Latest Order Preview */}
       {latestOrder && (
-        <section style={{ background: "#f9fafb", borderRadius: "16px", padding: "1.5rem", border: "1px solid rgba(0,0,0,0.06)", marginBottom: "4rem" }}>
+        <section style={{ background: "var(--surface)", borderRadius: "16px", padding: "1.5rem", border: "1px solid rgba(0,0,0,0.06)", marginBottom: "4rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
             <div>
-              <span style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", color: "#8c8e8e" }}>Most Recent Purchase</span>
-              <h3 style={{ fontSize: "16px", fontWeight: 700, margin: "2px 0 0", color: "#000" }}>Order #{latestOrder._id?.slice(-8).toUpperCase()}</h3>
+              <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--faint)" }}>Most recent purchase</span>
+              <h3 style={{ fontSize: "16px", fontWeight: 700, margin: "2px 0 0", color: "var(--ink)" }}>Order #{latestOrder._id?.slice(-8).toUpperCase()}</h3>
             </div>
-            <Link to="/orders" style={{ fontSize: "13px", fontWeight: 700, color: "#000", textDecoration: "underline" }}>
-              View All Orders &rarr;
+            <Link to="/orders" style={{ fontSize: "13px", fontWeight: 700, color: "var(--ink)", textDecoration: "underline" }}>
+              View all orders &rarr;
             </Link>
           </div>
 
-          <div style={{ fontSize: "13px", color: "#5d5f5f" }}>
-            Total Amount: <strong>₹{Number(latestOrder.totalAmount || 0).toLocaleString("en-IN")}</strong> • Status: <span style={{ textTransform: "capitalize", fontWeight: 600, color: "#000" }}>{latestOrder.status || "Processing"}</span>
+          <div style={{ fontSize: "13px", color: "var(--muted)" }}>
+            Total Amount: <strong>₹{Number(latestOrder.totalAmount || 0).toLocaleString("en-IN")}</strong> • Status: <span style={{ textTransform: "capitalize", fontWeight: 600, color: "var(--ink)" }}>{latestOrder.status || "Processing"}</span>
           </div>
         </section>
       )}

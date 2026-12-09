@@ -1,9 +1,14 @@
 const express = require("express");
 const router = express.Router();
 const multer = require("multer");
-const upload = multer({ dest: 'uploads/' });
 
-const { protect } = require("../middleware/authMiddleware");
+const upload = multer({
+    dest: "uploads/",
+    limits: { fileSize: 5 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => cb(null, /^image\/(jpeg|png|webp|gif|avif)$/.test(file.mimetype))
+});
+
+const { protect, optionalAuth } = require("../middleware/authMiddleware");
 const { admin } = require("../middleware/adminMiddleware");
 
 const {
@@ -15,19 +20,15 @@ const {
     reviewProduct
 } = require("../controllers/productController");
 
+router.route("/")
+    .get(optionalAuth, getProducts)
+    .post(protect, admin, upload.single("image"), createProduct);
 
-// @desc Auth user/register
-// @route POST /api/auth
-// @access Public
+router.route("/:id")
+    .get(getProductById)
+    .put(protect, admin, upload.single("image"), updateProduct)
+    .delete(protect, admin, deleteProduct);
 
-
-//all products and create product
-router.route("/").get(getProducts).post(protect, admin, upload.single("image"), createProduct);
-
-// specific product and update product and delete product
-router.route("/:id").get(getProductById).put(protect, admin, upload.single("image"), updateProduct).delete(protect, admin, deleteProduct);
-
-// product review
 router.route("/:id/review").post(protect, reviewProduct);
 
 module.exports = router;

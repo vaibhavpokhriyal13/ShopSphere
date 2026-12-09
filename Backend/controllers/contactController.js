@@ -1,34 +1,42 @@
 const sendEmail = require("../utils/sendEmail");
+const { EMAIL_RE, normalizeEmail } = require("../utils/helpers");
 
-// @desc    Submit Contact Us message
-// @route   POST /api/contact
-// @access  Public
+const clip = (value, max) => String(value || "").trim().slice(0, max);
+
+// @route POST /api/contact
 const submitContactForm = async (req, res) => {
     try {
-        const { name, email, subject, message } = req.body || {};
+        const name = clip(req.body?.name, 100);
+        const email = normalizeEmail(req.body?.email);
+        const subject = clip(req.body?.subject, 150);
+        const message = clip(req.body?.message, 5000);
 
         if (!name || !email || !subject || !message) {
-            return res.status(400).json({ message: "Please fill in all required fields (Name, Email, Subject, Message)." });
+            return res.status(400).json({ message: "Please fill in name, email, subject and message." });
         }
-
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
+        if (!EMAIL_RE.test(email)) {
             return res.status(400).json({ message: "Please provide a valid email address." });
         }
 
-        // Send notification email to support team / user
-        const supportSubject = `ShopSphere Inquiry: [${subject}] from ${name}`;
-        const supportBody = `New customer contact submission:\n\nName: ${name}\nEmail: ${email}\nSubject: ${subject}\n\nMessage:\n${message}\n\nSent at: ${new Date().toLocaleString("en-IN")}`;
-
-        try {
-            await sendEmail(email, "We received your message - ShopSphere Support", `Hello ${name},\n\nThank you for reaching out to ShopSphere. We have received your inquiry regarding "${subject}" and our customer care team will respond within 24 business hours.\n\nBest regards,\nShopSphere India Team`);
-        } catch (mailErr) {
-            console.warn("Contact confirmation email skipped:", mailErr.message);
+        // Deliver the inquiry to the support inbox (previously it was built but never sent).
+        const supportInbox = process.env.SUPPORT_EMAIL || process.env.EMAIL_USER;
+        if (supportInbox) {
+            const body = `New contact form message\n\nName: ${name}\nEmail: ${email}\nSubject: ${subject}\n\n${message}\n\nReceived: ${new Date().toLocaleString("en-IN")}`;
+            const result = await sendEmail(supportInbox, `[Contact] ${subject} — ${name}`, body, undefined, { replyTo: email });
+            if (result && result.success === false) {
+                return res.status(502).json({ message: "We couldn't send your message right now. Please try again later." });
+            }
         }
+
+        sendEmail(
+            email,
+            "We received your message - ShopSphere Support",
+            `Hello ${name},\n\nThanks for contacting ShopSphere. We received your message about "${subject}" and will reply within one business day.\n\nShopSphere Support`
+        ).catch(() => {});
 
         res.status(200).json({
             success: true,
-            message: "Your message has been sent successfully. Our support team will get back to you shortly."
+            message: "Thanks, your message is on its way. We'll reply by email within one business day."
         });
     } catch (error) {
         console.error("Error submitting contact form:", error);
@@ -36,6 +44,4 @@ const submitContactForm = async (req, res) => {
     }
 };
 
-module.exports = {
-    submitContactForm
-};
+module.exports = { submitContactForm };

@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from "react"
+import React, { createContext, useContext, useEffect } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import {
   setCredentials as setCredentialsAction,
@@ -9,7 +9,7 @@ import {
   selectIsAuthenticated,
   selectIsAdmin
 } from "../redux/slices/authSlice"
-import { authAPI } from "../services/api"
+import { authAPI, AUTH_EXPIRED_EVENT } from "../services/api"
 
 const AuthContext = createContext()
 
@@ -21,6 +21,13 @@ export const AuthProvider = ({ children }) => {
   const token = useSelector((state) => state.auth.token)
   const loading = useSelector((state) => state.auth.loading)
   const error = useSelector((state) => state.auth.error)
+
+  // Any authenticated request that comes back 401 means the token is gone or expired.
+  useEffect(() => {
+    const onExpired = () => dispatch(logoutAction())
+    window.addEventListener(AUTH_EXPIRED_EVENT, onExpired)
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired)
+  }, [dispatch])
 
   const register = async (userData) => {
     dispatch(setAuthLoadingAction(true))
@@ -49,7 +56,8 @@ export const AuthProvider = ({ children }) => {
           id: userObj._id || userObj.id,
           name: userObj.name || email.split("@")[0],
           email: userObj.email || email,
-          role: userObj.role || "user"
+          role: userObj.role || "user",
+          phone: userObj.phone || ""
         }
         dispatch(setCredentialsAction({ user: parsedUser, token: tokenVal }))
       }
@@ -89,7 +97,8 @@ export const AuthProvider = ({ children }) => {
           id: userObj._id || userObj.id,
           name: userObj.name || credentials.email.split("@")[0],
           email: userObj.email || credentials.email,
-          role: userObj.role || "user"
+          role: userObj.role || "user",
+          phone: userObj.phone || ""
         }
         dispatch(setCredentialsAction({ user: parsedUser, token: tokenVal }))
       }
@@ -100,6 +109,12 @@ export const AuthProvider = ({ children }) => {
       dispatch(setAuthLoadingAction(false))
       throw err
     }
+  }
+
+  // Merge profile changes (name, phone) into the signed-in user without a new login.
+  const updateUser = (changes) => {
+    if (!user || !token) return
+    dispatch(setCredentialsAction({ user: { ...user, ...changes }, token }))
   }
 
   const logout = async () => {
@@ -120,7 +135,8 @@ export const AuthProvider = ({ children }) => {
         verifyEmail,
         resendOTP,
         login,
-        logout
+        logout,
+        updateUser
       }}
     >
       {children}

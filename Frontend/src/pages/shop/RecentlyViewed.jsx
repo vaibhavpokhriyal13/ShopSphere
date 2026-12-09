@@ -23,11 +23,11 @@ const RecentlyViewed = () => {
         <nav className="stitch-catalog-breadcrumbs" aria-label="Breadcrumb">
           <Link to="/" className="stitch-breadcrumb-link">Home</Link>
           <span className="stitch-breadcrumb-sep">/</span>
-          <span className="stitch-breadcrumb-current">Recently Viewed</span>
+          <span className="stitch-breadcrumb-current">Recently viewed</span>
         </nav>
 
         <div className="stitch-catalog-eyebrow">
-          BROWSING TRAIL
+          Browsing trail
         </div>
 
         <h1 className="stitch-hero-title">
@@ -42,17 +42,17 @@ const RecentlyViewed = () => {
       {/* Action Bar */}
       {items.length > 0 && (
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2rem", borderBottom: "1px solid rgba(0,0,0,0.07)", paddingBottom: "1rem" }}>
-          <span style={{ fontSize: "13px", color: "#5d5f5f", fontWeight: 600 }}>
-            {items.length} {items.length === 1 ? "Product Tracked" : "Products Tracked"}
+          <span style={{ fontSize: "13px", color: "var(--muted)", fontWeight: 600 }}>
+            {items.length} {items.length === 1 ? "Product tracked" : "Products tracked"}
           </span>
 
           <button
             onClick={handleClear}
             className="stitch-filter-pill"
-            style={{ color: "#8c8e8e" }}
+            style={{ color: "var(--faint)" }}
           >
             <span className="material-symbols-outlined" style={{ fontSize: "16px" }}>delete_outline</span>
-            <span>Clear History</span>
+            <span>Clear history</span>
           </button>
         </div>
       )}
@@ -66,7 +66,7 @@ const RecentlyViewed = () => {
             As you explore our catalog, the items you inspect will automatically appear here for easy comparison.
           </p>
           <Link to="/shop" className="stitch-checkout-btn" style={{ maxWidth: "200px", textDecoration: "none" }}>
-            Explore Catalog
+            Explore catalog
           </Link>
         </div>
       ) : (

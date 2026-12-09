@@ -46,8 +46,8 @@ const cartSlice = createSlice({
           subtitle: product.subtitle || product.category,
           category: product.category,
           quantity: quantity,
-          selectedColor: product.selectedColor || "Matte Black",
-          selectedSize: product.selectedSize || "Standard"
+          selectedColor: product.selectedColor || "",
+          selectedSize: product.selectedSize || ""
         })
       }
       saveCartToStorage(state.items)

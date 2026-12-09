@@ -2,12 +2,16 @@ const Order = require("../model/order");
 const User = require("../model/User");
 const Product = require("../model/Product");
 
+// Revenue only counts money actually collected: paid orders that were not cancelled.
+const REVENUE_MATCH = { $match: { paymentStatus: "paid", status: { $ne: "cancelled" } } };
+
 // @desc    Get admin dashboard overall stats
 // @route   GET /api/analytics/admin/dashboard
 // @access  Private/Admin
 const getAdminDashboardStats = async (req, res) => {
     try {
         const revenueResult = await Order.aggregate([
+            REVENUE_MATCH,
             { $group: { _id: null, totalRevenue: { $sum: "$totalAmount" } } }
         ]);
         const totalRevenue = revenueResult[0]?.totalRevenue || 0;
@@ -39,6 +43,7 @@ const getAdminDashboardStats = async (req, res) => {
 const getTotalRevenue = async (req, res) => {
     try {
         const revenueResult = await Order.aggregate([
+            REVENUE_MATCH,
             { $group: { _id: null, totalRevenue: { $sum: "$totalAmount" } } }
         ]);
         res.status(200).json({ totalRevenue: revenueResult[0]?.totalRevenue || 0 });
@@ -91,7 +96,7 @@ const getUserStats = async (req, res) => {
 // @access  Private/Admin
 const getTopProducts = async (req, res) => {
     try {
-        const topProducts = await Product.find()
+        const topProducts = await Product.find({ status: { $nin: ["archived"] } })
             .sort({ rating: -1, numReviews: -1 })
             .limit(5);
         res.status(200).json(topProducts);
@@ -106,6 +111,7 @@ const getTopProducts = async (req, res) => {
 const getSalesTrend = async (req, res) => {
     try {
         const salesTrend = await Order.aggregate([
+            REVENUE_MATCH,
             {
                 $group: {
                     _id: {

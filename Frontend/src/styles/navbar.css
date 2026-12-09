@@ -7,7 +7,7 @@
   top: 0;
   z-index: 40;
   width: 100%;
-  background-color: var(--surface, #f9f9f9);
+  background-color: var(--surface, var(--surface));
   transition: box-shadow var(--dur-norm) var(--ease-out-quad), border-color var(--dur-norm) var(--ease-out-quad);
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
 }
@@ -40,7 +40,7 @@
 .stitch-menu-btn {
   background: none;
   border: none;
-  color: #000000;
+  color: var(--ink);
   cursor: pointer;
   padding: 8px;
   border-radius: 50%;
@@ -63,7 +63,7 @@
   font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.04em;
-  color: #000000;
+  color: var(--ink);
   text-decoration: none;
   transition: opacity var(--dur-fast) var(--ease-out-quad);
 }
@@ -85,10 +85,10 @@
 
 .stitch-nav-link {
   font-size: 12px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.005em;
   font-weight: 700;
-  text-transform: uppercase;
-  color: #5d5f5f;
+  text-transform: none;
+  color: var(--muted);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -103,7 +103,7 @@
 
 .stitch-nav-link:hover,
 .stitch-nav-link.active {
-  color: #000000;
+  color: var(--ink);
 }
 
 .stitch-nav-arrow {
@@ -128,9 +128,9 @@
   gap: 6px;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #000000;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--ink);
   text-decoration: none;
   padding: 6px 8px;
   border-radius: 8px;
@@ -148,10 +148,10 @@
   gap: 6px;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   color: #ffffff;
-  background-color: #000000;
+  background-color: var(--ink);
   text-decoration: none;
   padding: 0.65rem 1.15rem;
   border-radius: 9999px;
@@ -174,7 +174,7 @@
 
 @keyframes stitchCountBump {
   0% { transform: scale(1); }
-  50% { transform: scale(1.25); color: #22c55e; }
+  50% { transform: scale(1.25); color: var(--success); }
   100% { transform: scale(1); }
 }
 
@@ -191,7 +191,7 @@
 .stitch-search-trigger-btn {
   background: none;
   border: none;
-  color: #000000;
+  color: var(--ink);
   cursor: pointer;
   padding: 8px;
   border-radius: 50%;
@@ -232,7 +232,7 @@
 .stitch-search-field-icon {
   position: absolute;
   left: 12px;
-  color: #8c8e8e;
+  color: var(--faint);
   pointer-events: none;
 }
 
@@ -242,7 +242,7 @@
   padding: 0 2rem 0 2.25rem;
   font-size: 13px;
   font-family: inherit;
-  color: #000000;
+  color: var(--ink);
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.15);
   border-radius: 9999px;
@@ -252,7 +252,7 @@
 }
 
 .stitch-expandable-search-input:focus {
-  border-color: #000000;
+  border-color: var(--ink);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
@@ -261,7 +261,7 @@
   right: 8px;
   background: none;
   border: none;
-  color: #8c8e8e;
+  color: var(--faint);
   cursor: pointer;
   padding: 4px;
   border-radius: 50%;
@@ -272,7 +272,7 @@
 }
 
 .stitch-search-field-btn:hover {
-  color: #000000;
+  color: var(--ink);
   background: #f4f4f5;
 }
 
@@ -297,9 +297,9 @@
   padding: 0.65rem 1rem 0.4rem;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #8c8e8e;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--faint);
   border-bottom: 1px solid rgba(0, 0, 0, 0.04);
 }
 
@@ -316,7 +316,7 @@
 
 .stitch-suggestion-item:hover,
 .stitch-suggestion-item:focus {
-  background-color: #f9fafb;
+  background-color: var(--surface);
 }
 
 .stitch-suggestion-thumb {
@@ -336,7 +336,7 @@
 .stitch-suggestion-name {
   font-size: 13px;
   font-weight: 600;
-  color: #000000;
+  color: var(--ink);
   margin: 0 0 2px;
   white-space: nowrap;
   overflow: hidden;
@@ -345,13 +345,13 @@
 
 .stitch-suggestion-meta {
   font-size: 11px;
-  color: #5d5f5f;
+  color: var(--muted);
 }
 
 .stitch-suggestion-price {
   font-size: 12.5px;
   font-weight: 700;
-  color: #000000;
+  color: var(--ink);
   text-align: right;
   flex-shrink: 0;
 }
@@ -361,7 +361,7 @@
   gap: 6px;
   flex-wrap: wrap;
   padding: 0.65rem 1rem;
-  background: #fafafa;
+  background: var(--surface);
   border-bottom: 1px solid rgba(0, 0, 0, 0.04);
 }
 
@@ -372,18 +372,18 @@
   border-radius: 9999px;
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.1);
-  color: #000000;
+  color: var(--ink);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  transition: all var(--dur-fast) ease;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, transform var(--dur-fast) ease, opacity var(--dur-fast) ease;
 }
 
 .stitch-suggestion-category-pill:hover {
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
-  border-color: #000000;
+  border-color: var(--ink);
 }
 
 .stitch-suggestions-footer-btn {
@@ -393,7 +393,7 @@
   border: none;
   font-size: 12px;
   font-weight: 700;
-  color: #000000;
+  color: var(--ink);
   cursor: pointer;
   display: flex;
   justify-content: space-between;
@@ -475,7 +475,7 @@
   padding: 0.75rem 1rem;
   border-radius: 0.65rem;
   text-decoration: none;
-  color: #000000;
+  color: var(--ink);
   transition: background-color var(--dur-fast) var(--ease-out-quad);
 }
 
@@ -490,7 +490,7 @@
 
 .stitch-dropdown-desc {
   font-size: 11.5px;
-  color: #5d5f5f;
+  color: var(--muted);
   margin-top: 1px;
 }
 
@@ -543,7 +543,7 @@
 
 .stitch-sidebar-user-card {
   padding: 1.25rem 1.5rem;
-  background-color: #f9fafb;
+  background-color: var(--surface);
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   display: flex;
   align-items: center;
@@ -554,7 +554,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background-color: #000000;
+  background-color: var(--ink);
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -564,12 +564,12 @@
 .stitch-sidebar-greeting {
   font-size: 14px;
   font-weight: 700;
-  color: #000000;
+  color: var(--ink);
 }
 
 .stitch-sidebar-subgreeting {
   font-size: 11px;
-  color: #5d5f5f;
+  color: var(--muted);
 }
 
 .stitch-sidebar-body {
@@ -586,9 +586,9 @@
 .stitch-sidebar-section-title {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #8c8e8e;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--faint);
   margin-bottom: 0.75rem;
   padding-left: 0.5rem;
 }
@@ -609,7 +609,7 @@
 .stitch-sidebar-link:hover,
 .stitch-sidebar-link.active {
   background-color: #f4f4f5;
-  color: #000000;
+  color: var(--ink);
 }
 
 .stitch-sidebar-logout-btn {
@@ -619,7 +619,7 @@
   gap: 12px;
   padding: 0.65rem 0.75rem;
   border-radius: 10px;
-  color: #b91c1c;
+  color: var(--danger);
   background: none;
   border: none;
   font-size: 13.5px;
@@ -630,7 +630,7 @@
 }
 
 .stitch-sidebar-logout-btn:hover {
-  background-color: #fef2f2;
+  background-color: var(--danger-soft);
 }
 
 .stitch-sidebar-auth-btn {
@@ -640,19 +640,19 @@
   border-radius: 9999px;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   text-decoration: none;
 }
 
 .stitch-sidebar-auth-btn.primary {
-  background-color: #000000;
+  background-color: var(--ink);
   color: #ffffff;
 }
 
 .stitch-sidebar-auth-btn.secondary {
   background-color: #ffffff;
-  color: #000000;
+  color: var(--ink);
   border: 1px solid rgba(0, 0, 0, 0.15);
 }
 
@@ -676,14 +676,14 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  color: #8c8e8e;
+  color: var(--faint);
   text-decoration: none;
   font-size: 10px;
   font-weight: 600;
 }
 
 .stitch-bottom-item.active {
-  color: #000000;
+  color: var(--ink);
 }
 
 /* Responsive Rules */
@@ -708,5 +708,12 @@
   }
   .stitch-bottom-nav {
     display: flex;
+  }
+  /* The bottom bar already links to the bag on small screens */
+  .stitch-cart-btn {
+    display: none;
+  }
+  .stitch-actions-group {
+    gap: 0.25rem;
   }
 }

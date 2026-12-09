@@ -6,7 +6,7 @@
   width: 100%;
   padding: 2.25rem var(--margin-desktop, 64px) 1.75rem;
   margin-top: auto;
-  background-color: #000000;
+  background-color: var(--ink);
   color: #ffffff;
 }
 
@@ -50,8 +50,8 @@
 }
 
 .stitch-footer-email-input {
-  background-color: #f9f9f9;
-  color: #000000;
+  background-color: var(--surface);
+  color: var(--ink);
   font-size: 13px;
   padding: 0.55rem 1rem;
   border: none;
@@ -65,12 +65,12 @@
 }
 
 .stitch-footer-subscribe-btn {
-  background-color: #e2e2e2;
-  color: #000000;
+  background-color: var(--line);
+  color: var(--ink);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   padding: 0.55rem 1.25rem;
   border: none;
   cursor: pointer;
@@ -102,8 +102,8 @@
 .stitch-footer-col-title {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   color: #ffffff;
   opacity: 0.5;
   margin-bottom: 0.25rem;

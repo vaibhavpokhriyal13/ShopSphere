@@ -1,8 +1,10 @@
-import React from "react"
+import React, { useEffect } from "react"
 import { Link } from "react-router-dom"
-import { useSelector } from "react-redux"
-import { selectAllProducts } from "../../redux/slices/productSlice"
+
+import { useDispatch, useSelector } from "react-redux"
+import { fetchProducts, selectAllProducts } from "../../redux/slices/productSlice"
 import "../../styles/pages.css"
+import { inCategory } from "../../data/categories"
 
 const COLLECTIONS_METADATA = [
   {
@@ -44,7 +46,12 @@ const COLLECTIONS_METADATA = [
 ]
 
 const Collections = () => {
+  const dispatch = useDispatch()
   const products = useSelector(selectAllProducts)
+
+  useEffect(() => {
+    if (products.length === 0) dispatch(fetchProducts())
+  }, [dispatch, products.length])
 
   return (
     <main className="stitch-main stitch-page-enter">
@@ -57,11 +64,11 @@ const Collections = () => {
         </nav>
 
         <div className="stitch-catalog-eyebrow">
-          CURATED LOOKBOOKS
+          Curated lookbooks
         </div>
 
         <h1 className="stitch-hero-title">
-          Signature Collections
+          Signature collections
         </h1>
 
         <p className="stitch-hero-desc">
@@ -72,8 +79,8 @@ const Collections = () => {
       {/* Collections Showcase Grid */}
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "2rem", marginBottom: "4rem" }}>
         {COLLECTIONS_METADATA.map((col) => {
-          const matchingCount = products.filter(p => p.category?.toLowerCase() === col.id.toLowerCase()).length
-          const matchingPrices = products.filter(p => p.category?.toLowerCase() === col.id.toLowerCase()).map(p => Number(p.price))
+          const matchingCount = products.filter(p => inCategory(p, col.id)).length
+          const matchingPrices = products.filter(p => inCategory(p, col.id)).map(p => Number(p.price))
           const minPrice = matchingPrices.length ? Math.min(...matchingPrices) : null
 
           return (
@@ -108,8 +115,7 @@ const Collections = () => {
                     color: "#fff",
                     fontSize: "11px",
                     fontWeight: 700,
-                    letterSpacing: "0.06em",
-                    textTransform: "uppercase",
+                    letterSpacing: "0.005em",
                     padding: "4px 10px",
                     borderRadius: "9999px"
                   }}
@@ -123,7 +129,7 @@ const Collections = () => {
                     right: "12px",
                     background: "rgba(255,255,255,0.92)",
                     backdropFilter: "blur(6px)",
-                    color: "#000",
+                    color: "var(--ink)",
                     fontSize: "11px",
                     fontWeight: 700,
                     padding: "4px 10px",
@@ -136,20 +142,20 @@ const Collections = () => {
 
               {/* Text Body */}
               <div style={{ padding: "1.5rem", display: "flex", flexDirection: "column", flexGrow: 1 }}>
-                <div style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "#8c8e8e", marginBottom: "4px" }}>
+                <div style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "0.005em", color: "var(--faint)", marginBottom: "4px" }}>
                   {col.subtitle}
                 </div>
-                <h2 style={{ fontSize: "20px", fontWeight: 700, margin: "0 0 8px", color: "#000" }}>
+                <h2 style={{ fontSize: "20px", fontWeight: 700, margin: "0 0 8px", color: "var(--ink)" }}>
                   {col.title}
                 </h2>
-                <p style={{ fontSize: "14px", color: "#5d5f5f", lineHeight: 1.55, margin: "0 0 1.25rem", flexGrow: 1 }}>
+                <p style={{ fontSize: "14px", color: "var(--muted)", lineHeight: 1.55, margin: "0 0 1.25rem", flexGrow: 1 }}>
                   {col.description}
                 </p>
 
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "1px solid rgba(0,0,0,0.06)", paddingTop: "1rem" }}>
                   <div>
-                    <span style={{ fontSize: "11px", color: "#8c8e8e", textTransform: "uppercase", display: "block" }}>Starting From</span>
-                    <span style={{ fontSize: "16px", fontWeight: 700, color: "#000" }}>
+                    <span style={{ fontSize: "11px", color: "var(--faint)", display: "block" }}>Starting from</span>
+                    <span style={{ fontSize: "16px", fontWeight: 700, color: "var(--ink)" }}>
                       {minPrice ? `₹${minPrice.toLocaleString("en-IN")}` : "Explore"}
                     </span>
                   </div>
@@ -159,7 +165,7 @@ const Collections = () => {
                     className="stitch-checkout-btn"
                     style={{ padding: "0.6rem 1.25rem", fontSize: "12px", borderRadius: "9999px", textDecoration: "none" }}
                   >
-                    <span>View Collection</span>
+                    <span>View collection</span>
                     <span className="material-symbols-outlined" style={{ fontSize: "16px" }}>arrow_forward</span>
                   </Link>
                 </div>

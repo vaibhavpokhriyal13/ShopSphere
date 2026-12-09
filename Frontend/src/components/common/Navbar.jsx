@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from "react"
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom"
-import { useSelector } from "react-redux"
-import { selectAllProducts } from "../../redux/slices/productSlice"
+import { useDispatch, useSelector } from "react-redux"
+import { fetchProducts, selectAllProducts } from "../../redux/slices/productSlice"
 import { useCart } from "../../context/CartContext"
 import { useAuth } from "../../context/AuthContext"
 import { useWishlist } from "../../context/WishlistContext"
@@ -18,6 +18,13 @@ const Navbar = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const products = useSelector(selectAllProducts)
+  const productsLoading = useSelector((state) => state.products.loading)
+  const dispatchProducts = useDispatch()
+  // Search suggestions need the catalog even on pages that do not load it themselves.
+  useEffect(() => {
+    if (products.length === 0 && !productsLoading) dispatchProducts(fetchProducts())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const { cartItemsCount } = useCart()
   const { user, isAuthenticated, logout } = useAuth()
   const { wishlistCount } = useWishlist()
@@ -188,7 +195,7 @@ const Navbar = () => {
       {/* Category Suggestions */}
       {searchResults.matchingCategories.length > 0 && (
         <div className="stitch-suggestions-categories">
-          <span style={{ fontSize: "10px", fontWeight: 700, textTransform: "uppercase", color: "#8c8e8e", alignSelf: "center", marginRight: "2px" }}>
+          <span style={{ fontSize: "10px", fontWeight: 700, color: "var(--faint)", alignSelf: "center", marginRight: "2px" }}>
             Categories:
           </span>
           {searchResults.matchingCategories.map((cat) => (
@@ -255,8 +262,8 @@ const Navbar = () => {
           </button>
         </>
       ) : (
-        <div style={{ padding: "1.25rem 1rem", textAlign: "center", color: "#5d5f5f" }}>
-          <p style={{ margin: "0 0 4px", fontSize: "13px", fontWeight: 600, color: "#000" }}>
+        <div style={{ padding: "1.25rem 1rem", textAlign: "center", color: "var(--muted)" }}>
+          <p style={{ margin: "0 0 4px", fontSize: "13px", fontWeight: 600, color: "var(--ink)" }}>
             No exact products matching "{searchQuery}"
           </p>
           <p style={{ margin: 0, fontSize: "12px" }}>
@@ -278,7 +285,7 @@ const Navbar = () => {
               type="button"
               className="stitch-menu-btn"
               onClick={() => setIsSidebarOpen(true)}
-              aria-label="Open Navigation Sidebar"
+              aria-label="Open navigation sidebar"
             >
               <span className="material-symbols-outlined" style={{ fontSize: "24px" }}>
                 menu
@@ -286,7 +293,7 @@ const Navbar = () => {
             </button>
 
             <Link to="/" className="stitch-brand-title">
-              SHOPSPHERE
+              ShopSphere
             </Link>
           </div>
 
@@ -309,21 +316,21 @@ const Navbar = () => {
                   <Link to="/shop" className="stitch-dropdown-link" onClick={() => setActiveDropdown(null)}>
                     <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>grid_view</span>
                     <div>
-                      <div className="stitch-dropdown-title">All Products</div>
+                      <div className="stitch-dropdown-title">All products</div>
                       <div className="stitch-dropdown-desc">Explore our full seasonal range</div>
                     </div>
                   </Link>
                   <Link to="/shop?sort=price-high" className="stitch-dropdown-link" onClick={() => setActiveDropdown(null)}>
                     <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>star</span>
                     <div>
-                      <div className="stitch-dropdown-title">Best Sellers</div>
+                      <div className="stitch-dropdown-title">Best sellers</div>
                       <div className="stitch-dropdown-desc">Most coveted daily essentials</div>
                     </div>
                   </Link>
                   <Link to="/shop?sort=new" className="stitch-dropdown-link" onClick={() => setActiveDropdown(null)}>
                     <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>fiber_new</span>
                     <div>
-                      <div className="stitch-dropdown-title">New Drops</div>
+                      <div className="stitch-dropdown-title">New drops</div>
                       <div className="stitch-dropdown-desc">Fresh technical arrivals</div>
                     </div>
                   </Link>
@@ -355,7 +362,7 @@ const Navbar = () => {
                   <Link to="/shop?category=travel" className="stitch-dropdown-link" onClick={() => setActiveDropdown(null)}>
                     <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>luggage</span>
                     <div>
-                      <div className="stitch-dropdown-title">Cabin Luggage</div>
+                      <div className="stitch-dropdown-title">Cabin luggage</div>
                       <div className="stitch-dropdown-desc">Polycarbonate hard-shell trolleys</div>
                     </div>
                   </Link>
@@ -394,7 +401,7 @@ const Navbar = () => {
                   <Link to="/explore" className="stitch-dropdown-link" onClick={() => setActiveDropdown(null)}>
                     <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>auto_awesome</span>
                     <div>
-                      <div className="stitch-dropdown-title">Curated Lookbook</div>
+                      <div className="stitch-dropdown-title">Curated lookbook</div>
                       <div className="stitch-dropdown-desc">Editorial travel styling</div>
                     </div>
                   </Link>
@@ -410,8 +417,8 @@ const Navbar = () => {
             </div>
 
             {user?.role === "admin" && (
-              <NavLink to="/admin" className="stitch-nav-link" style={{ color: "#e11d48", fontWeight: 700 }}>
-                Admin Panel
+              <NavLink to="/admin" className="stitch-nav-link" style={{ color: "var(--danger)", fontWeight: 700 }}>
+                Admin panel
               </NavLink>
             )}
           </nav>
@@ -480,7 +487,7 @@ const Navbar = () => {
                 to="/profile"
                 className="stitch-action-link"
                 title={`Logged in as ${user.name}`}
-                style={{ color: "#000000", fontWeight: 700 }}
+                style={{ color: "var(--ink)", fontWeight: 700 }}
               >
                 <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
                   account_circle
@@ -492,12 +499,12 @@ const Navbar = () => {
                 <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
                   person
                 </span>
-                <span className="stitch-action-text">Sign In</span>
+                <span className="stitch-action-text">Sign in</span>
               </Link>
             )}
 
             {/* Shopping Bag */}
-            <Link to="/cart" className="stitch-cart-btn" title="View Shopping Bag">
+            <Link to="/cart" className="stitch-cart-btn" aria-label={`Bag, ${cartItemsCount} items`}>
               <span className="material-symbols-outlined" style={{ fontSize: "19px" }}>
                 shopping_bag
               </span>
@@ -553,16 +560,16 @@ const Navbar = () => {
         {/* Mobile Bottom Navigation Bar */}
         <nav className="stitch-bottom-nav">
           <NavLink to="/" end className="stitch-bottom-item">
-            <span className="material-symbols-outlined" style={{ fontSize: "22px" }}>
+            <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: "22px" }}>
+              home
+            </span>
+            <span>Home</span>
+          </NavLink>
+          <NavLink to="/shop" className="stitch-bottom-item">
+            <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: "22px" }}>
               storefront
             </span>
             <span>Shop</span>
-          </NavLink>
-          <NavLink to="/shop" className="stitch-bottom-item">
-            <span className="material-symbols-outlined" style={{ fontSize: "22px" }}>
-              explore
-            </span>
-            <span>Explore</span>
           </NavLink>
           <NavLink to="/cart" className="stitch-bottom-item">
             <span className="material-symbols-outlined" style={{ fontSize: "22px" }}>
@@ -576,7 +583,7 @@ const Navbar = () => {
             <span className="material-symbols-outlined" style={{ fontSize: "22px" }}>
               {isAuthenticated ? "account_circle" : "person"}
             </span>
-            <span>{isAuthenticated ? user?.name?.split(" ")[0] || "Account" : "Sign In"}</span>
+            <span>{isAuthenticated ? user?.name?.split(" ")[0] || "Account" : "Sign in"}</span>
           </NavLink>
         </nav>
       </header>
@@ -594,11 +601,11 @@ const Navbar = () => {
         {/* Drawer Header */}
         <div className="stitch-sidebar-header">
           <div className="stitch-sidebar-brand">
-            <span className="material-symbols-outlined" style={{ fontSize: "20px", color: "#000" }}>
+            <span className="material-symbols-outlined" style={{ fontSize: "20px", color: "var(--ink)" }}>
               diamond
             </span>
-            <span style={{ fontWeight: 800, letterSpacing: "0.08em", fontSize: "15px" }}>
-              SHOPSPHERE
+            <span style={{ fontWeight: 800, letterSpacing: "0.005em", fontSize: "15px" }}>
+              ShopSphere
             </span>
           </div>
           <button
@@ -632,11 +639,11 @@ const Navbar = () => {
                 {isAuthenticated ? `Hello, ${user?.name || "Customer"}` : "Welcome to ShopSphere"}
               </div>
               <div className="stitch-sidebar-subgreeting">
-                {isAuthenticated ? (user?.role === "admin" ? "Store Administrator" : "ShopSphere Member") : "Sign in for private drops & order tracking"}
+                {isAuthenticated ? (user?.role === "admin" ? "Store administrator" : "ShopSphere Member") : "Sign in for private drops & order tracking"}
               </div>
             </div>
           </div>
-          <span className="material-symbols-outlined" style={{ fontSize: "20px", color: "#8c8e8e" }}>
+          <span className="material-symbols-outlined" style={{ fontSize: "20px", color: "var(--faint)" }}>
             chevron_right
           </span>
         </Link>
@@ -645,14 +652,14 @@ const Navbar = () => {
         <div className="stitch-sidebar-body">
           {/* SECTION 1: NAVIGATION */}
           <div className="stitch-sidebar-section">
-            <div className="stitch-sidebar-section-title">NAVIGATION</div>
+            <div className="stitch-sidebar-section-title">Navigation</div>
             <Link
               to="/shop"
               className={`stitch-sidebar-link ${location.pathname === "/shop" && !location.search ? "active" : ""}`}
               onClick={() => setIsSidebarOpen(false)}
             >
               <span className="material-symbols-outlined">storefront</span>
-              <span>Shop All</span>
+              <span>Shop all</span>
             </Link>
             <Link
               to="/collections"
@@ -668,31 +675,31 @@ const Navbar = () => {
               onClick={() => setIsSidebarOpen(false)}
             >
               <span className="material-symbols-outlined">explore</span>
-              <span>Explore Catalog</span>
+              <span>Explore catalog</span>
             </Link>
             {user?.role === "admin" && (
               <Link
                 to="/admin"
                 className={`stitch-sidebar-link ${location.pathname === "/admin" ? "active" : ""}`}
-                style={{ color: "#e11d48", fontWeight: 700 }}
+                style={{ color: "var(--danger)", fontWeight: 700 }}
                 onClick={() => setIsSidebarOpen(false)}
               >
                 <span className="material-symbols-outlined">admin_panel_settings</span>
-                <span>Admin Dashboard</span>
+                <span>Admin dashboard</span>
               </Link>
             )}
           </div>
 
           {/* SECTION 2: MY ACCOUNT */}
           <div className="stitch-sidebar-section">
-            <div className="stitch-sidebar-section-title">MY ACCOUNT</div>
+            <div className="stitch-sidebar-section-title">My account</div>
             <Link
               to={isAuthenticated ? "/profile" : "/login?redirect=/profile"}
               className={`stitch-sidebar-link ${location.pathname === "/profile" ? "active" : ""}`}
               onClick={() => setIsSidebarOpen(false)}
             >
               <span className="material-symbols-outlined">person</span>
-              <span>My Account</span>
+              <span>My account</span>
             </Link>
             <Link
               to={isAuthenticated ? "/orders" : "/login?redirect=/orders"}
@@ -700,7 +707,7 @@ const Navbar = () => {
               onClick={() => setIsSidebarOpen(false)}
             >
               <span className="material-symbols-outlined">package_2</span>
-              <span>My Orders</span>
+              <span>My orders</span>
             </Link>
             <Link
               to="/wishlist"
@@ -716,7 +723,7 @@ const Navbar = () => {
               onClick={() => setIsSidebarOpen(false)}
             >
               <span className="material-symbols-outlined">location_on</span>
-              <span>Saved Addresses</span>
+              <span>Saved addresses</span>
             </Link>
             <Link
               to={isAuthenticated ? "/payment-methods" : "/login?redirect=/payment-methods"}
@@ -724,7 +731,7 @@ const Navbar = () => {
               onClick={() => setIsSidebarOpen(false)}
             >
               <span className="material-symbols-outlined">payment</span>
-              <span>Payment Methods</span>
+              <span>Payment methods</span>
             </Link>
             <Link
               to="/recently-viewed"
@@ -732,13 +739,13 @@ const Navbar = () => {
               onClick={() => setIsSidebarOpen(false)}
             >
               <span className="material-symbols-outlined">history</span>
-              <span>Recently Viewed</span>
+              <span>Recently viewed</span>
             </Link>
           </div>
 
           {/* SECTION 3: SUPPORT */}
           <div className="stitch-sidebar-section">
-            <div className="stitch-sidebar-section-title">SUPPORT</div>
+            <div className="stitch-sidebar-section-title">Support</div>
             <Link
               to="/help"
               className={`stitch-sidebar-link ${location.pathname === "/help" ? "active" : ""}`}
@@ -753,13 +760,13 @@ const Navbar = () => {
               onClick={() => setIsSidebarOpen(false)}
             >
               <span className="material-symbols-outlined">mail</span>
-              <span>Contact Us</span>
+              <span>Contact us</span>
             </Link>
           </div>
 
           {/* SECTION 4: ACCOUNT / AUTHENTICATION */}
           <div className="stitch-sidebar-section" style={{ borderBottom: "none" }}>
-            <div className="stitch-sidebar-section-title">ACCOUNT</div>
+            <div className="stitch-sidebar-section-title">Account</div>
             {isAuthenticated ? (
               <>
                 <Link
@@ -768,7 +775,7 @@ const Navbar = () => {
                   onClick={() => setIsSidebarOpen(false)}
                 >
                   <span className="material-symbols-outlined">settings</span>
-                  <span>Account Settings</span>
+                  <span>Account settings</span>
                 </Link>
                 <button onClick={handleLogout} className="stitch-sidebar-logout-btn">
                   <span className="material-symbols-outlined">logout</span>
@@ -778,10 +785,10 @@ const Navbar = () => {
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "8px" }}>
                 <Link to="/login" className="stitch-sidebar-auth-btn primary" onClick={() => setIsSidebarOpen(false)}>
-                  Sign In
+                  Sign in
                 </Link>
                 <Link to="/register" className="stitch-sidebar-auth-btn secondary" onClick={() => setIsSidebarOpen(false)}>
-                  Create Account
+                  Create account
                 </Link>
               </div>
             )}

@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from "react"
 import { Link } from "react-router-dom"
 import { useCart } from "../../context/CartContext"
-import { useAuth } from "../../context/AuthContext"
 import { aiAPI } from "../../services/api"
 import "../../styles/ai.css"
 
@@ -25,7 +24,6 @@ const AIConcierge = () => {
   ])
 
   const { addToCart } = useCart()
-  const { user, isAuthenticated } = useAuth()
   const messagesEndRef = useRef(null)
   const inputRef = useRef(null)
 
@@ -81,7 +79,7 @@ const AIConcierge = () => {
         ...prev,
         {
           role: "assistant",
-          content: "I apologize, but I encountered a momentary connection issue. Please feel free to ask again or browse our full collection in the shop!",
+          content: err.status === 429 ? err.message : "I couldn't reach the store just now. Please try again in a moment.",
           suggestedProducts: []
         }
       ])
@@ -128,13 +126,13 @@ const AIConcierge = () => {
                 auto_awesome
               </span>
               <span className="stitch-ai-header-title">ShopSphere Concierge</span>
-              <span className="stitch-ai-header-badge">Online Concierge</span>
+              <span className="stitch-ai-header-badge">Online concierge</span>
             </div>
             <button
               type="button"
               className="stitch-ai-close-btn"
               onClick={() => setIsOpen(false)}
-              aria-label="Close Concierge"
+              aria-label="Close concierge"
             >
               <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
                 close
@@ -191,7 +189,7 @@ const AIConcierge = () => {
 
                   {/* Cart Action Success Tag */}
                   {msg.cartAction && (
-                    <div style={{ marginTop: "8px", fontSize: "11.5px", color: "#16a34a", fontWeight: 700, display: "flex", alignItems: "center", gap: "4px" }}>
+                    <div style={{ marginTop: "8px", fontSize: "11.5px", color: "var(--success)", fontWeight: 700, display: "flex", alignItems: "center", gap: "4px" }}>
                       <span className="material-symbols-outlined" style={{ fontSize: "14px" }}>check_circle</span>
                       <span>Added "{msg.cartAction.name}" to Bag</span>
                     </div>
@@ -203,7 +201,7 @@ const AIConcierge = () => {
             {/* Quick Starter Chips on fresh conversation */}
             {messages.length === 1 && !loading && (
               <div className="stitch-ai-chips-container">
-                <span style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", color: "#8c8e8e" }}>
+                <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--faint)" }}>
                   Suggested Inquiries:
                 </span>
                 {STARTER_PROMPTS.map((item, idx) => (

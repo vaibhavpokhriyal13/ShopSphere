@@ -17,7 +17,7 @@ const ProductCard = ({ product, index = 0 }) => {
   const price = Number(product.price) || 0
   const originalPrice = product.originalPrice ? Number(product.originalPrice) : null
   const discountPercent = product.discount || (originalPrice && originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : null)
-  const rating = product.averageRating || product.rating || 4.8
+  const rating = product.averageRating || product.rating || 0
 
   // Check for secondary preview image for subtle crossfade on hover
   const secondaryImg = product.images && product.images.length > 1 && product.images[1] !== imgSrc
@@ -51,24 +51,23 @@ const ProductCard = ({ product, index = 0 }) => {
           {discountPercent > 0 && (
             <span
               style={{
-                background: "#000000",
+                background: "var(--ink)",
                 color: "#ffffff",
                 fontSize: "10px",
                 fontWeight: 700,
-                letterSpacing: "0.06em",
+                letterSpacing: "0.005em",
                 padding: "3px 8px",
-                borderRadius: "9999px",
-                textTransform: "uppercase"
+                borderRadius: "9999px"
               }}
             >
               {discountPercent}% OFF
             </span>
           )}
-          <span
+          {rating > 0 && <span
             style={{
               background: "rgba(255, 255, 255, 0.92)",
               backdropFilter: "blur(6px)",
-              color: "#000000",
+              color: "var(--ink)",
               fontSize: "11px",
               fontWeight: 700,
               padding: "2px 7px",
@@ -79,9 +78,9 @@ const ProductCard = ({ product, index = 0 }) => {
               boxShadow: "0 2px 6px rgba(0,0,0,0.06)"
             }}
           >
-            <span style={{ color: "#f59e0b", fontSize: "11px" }}>★</span>
+            <span style={{ color: "var(--warning)", fontSize: "11px" }}>★</span>
             <span>{rating}</span>
-          </span>
+          </span>}
         </div>
 
         {/* Wishlist Heart Action */}
@@ -97,7 +96,7 @@ const ProductCard = ({ product, index = 0 }) => {
             style={{
               fontSize: "19px",
               fontVariationSettings: isSaved ? "'FILL' 1" : "'FILL' 0",
-              color: isSaved ? "#e11d48" : "#1a1c1c"
+              color: isSaved ? "var(--danger)" : "var(--ink)"
             }}
           >
             favorite
@@ -126,11 +125,11 @@ const ProductCard = ({ product, index = 0 }) => {
 
       {/* Product Details */}
       <div className="stitch-card-details">
-        <div style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "#8c8e8e", marginBottom: "3px" }}>
+        <div style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "0.005em", color: "var(--faint)", marginBottom: "3px" }}>
           {product.brand || product.category || "ShopSphere"}
         </div>
         <h3 className="stitch-card-title">
-          <Link to={`/product/${productId}`} style={{ color: "#000000", textDecoration: "none" }}>
+          <Link to={`/product/${productId}`} style={{ color: "var(--ink)", textDecoration: "none" }}>
             {product.name}
           </Link>
         </h3>
@@ -160,7 +159,7 @@ const ProductCard = ({ product, index = 0 }) => {
           <span className="material-symbols-outlined" style={{ fontSize: "16px" }}>
             {added ? "check" : "shopping_bag"}
           </span>
-          <span>{added ? "ADDED TO BAG" : "ADD TO BAG"}</span>
+          <span>{added ? "Added to bag" : "Add to bag"}</span>
         </button>
       </div>
     </article>

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { useCart } from "../../context/CartContext"
 import { useAuth } from "../../context/AuthContext"
 import { useToast } from "../../context/ToastContext"
+import { computeTotals, normalizePromo, getSavedPromo, savePromo, FREE_SHIPPING_THRESHOLD, formatINR } from "../../utils/pricing"
 import "../../styles/pages.css"
 
 const Cart = () => {
@@ -13,42 +14,41 @@ const Cart = () => {
 
   const [removingId, setRemovingId] = useState(null)
   const [promoCode, setPromoCode] = useState("")
-  const [discountAmount, setDiscountAmount] = useState(0)
-  const [promoApplied, setPromoApplied] = useState(false)
+  // The applied code is saved so checkout charges the same total the bag shows.
+  const [appliedPromo, setAppliedPromo] = useState(getSavedPromo)
   const [promoError, setPromoError] = useState("")
 
-  const FREE_SHIPPING_THRESHOLD = 999
   const subtotal = cartTotal
   const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal)
   const progressPercent = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100))
 
-  const shippingCost = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : subtotal > 0 ? 99 : 0
-  const discountedSubtotal = Math.max(0, subtotal - discountAmount)
-  const gstTaxes = Number((discountedSubtotal * 0.18).toFixed(2))
-  const grandTotal = discountedSubtotal + shippingCost + gstTaxes
+  const totals = computeTotals(subtotal, appliedPromo)
+  const promoApplied = Boolean(totals.promoCode)
+  const discountAmount = totals.discountPrice
+  const shippingCost = totals.shippingPrice
+  const gstTaxes = totals.taxPrice
+  const grandTotal = totals.totalAmount
 
   const handleApplyPromo = (e) => {
     e.preventDefault()
     setPromoError("")
-    const code = promoCode.trim().toUpperCase()
+    const code = promoCode.trim()
+    const valid = normalizePromo(code)
 
-    if (code === "SPHERE10") {
-      const discount = Math.round(subtotal * 0.1)
-      setDiscountAmount(discount)
-      setPromoApplied(true)
-      if (typeof showToast === "function") {
-        showToast("Coupon Applied", "10% discount applied to your order!")
-      }
+    if (valid) {
+      setAppliedPromo(valid)
+      savePromo(valid)
+      showToast("Code applied", `${valid} takes 10% off your items.`)
     } else if (code === "") {
-      setPromoError("Please enter a promo code.")
+      setPromoError("Enter a promo code.")
     } else {
-      setPromoError("Invalid coupon code. Try SPHERE10 for 10% off.")
+      setPromoError("That code isn't valid.")
     }
   }
 
   const handleRemovePromo = () => {
-    setDiscountAmount(0)
-    setPromoApplied(false)
+    setAppliedPromo(null)
+    savePromo(null)
     setPromoCode("")
     setPromoError("")
   }
@@ -81,7 +81,7 @@ const Cart = () => {
             Looks like you haven't added anything to your bag yet. Discover our latest curated collections.
           </p>
           <Link to="/shop" className="stitch-checkout-btn" style={{ maxWidth: "220px" }}>
-            Continue Shopping
+            Continue shopping
           </Link>
         </div>
       </main>
@@ -93,30 +93,30 @@ const Cart = () => {
       {/* Free Shipping Progress Milestone Banner */}
       <div
         style={{
-          background: subtotal >= FREE_SHIPPING_THRESHOLD ? "#f0fdf4" : "#f9f9f9",
-          border: `1px solid ${subtotal >= FREE_SHIPPING_THRESHOLD ? "#bbf7d0" : "#e5e5e5"}`,
+          background: subtotal >= FREE_SHIPPING_THRESHOLD ? "var(--success-soft)" : "var(--surface)",
+          border: `1px solid ${subtotal >= FREE_SHIPPING_THRESHOLD ? "var(--success-soft)" : "var(--line)"}`,
           borderRadius: "1rem",
           padding: "1rem 1.5rem",
           marginBottom: "2rem",
-          transition: "all 0.3s ease"
+          transition: "color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease, opacity 0.3s ease"
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem", fontSize: "14px" }}>
-          <span style={{ fontWeight: 600, color: subtotal >= FREE_SHIPPING_THRESHOLD ? "#15803d" : "#000000" }}>
+          <span style={{ fontWeight: 600, color: subtotal >= FREE_SHIPPING_THRESHOLD ? "var(--success)" : "var(--ink)" }}>
             {subtotal >= FREE_SHIPPING_THRESHOLD
               ? "🎉 You have unlocked FREE Pan-India Express Shipping!"
               : `Add ₹${remainingForFreeShipping.toLocaleString("en-IN")} more to unlock FREE Pan-India Express Shipping`}
           </span>
-          <span style={{ fontSize: "12px", fontWeight: 700, color: subtotal >= FREE_SHIPPING_THRESHOLD ? "#15803d" : "#5d5f5f" }}>
+          <span style={{ fontSize: "12px", fontWeight: 700, color: subtotal >= FREE_SHIPPING_THRESHOLD ? "var(--success)" : "var(--muted)" }}>
             {progressPercent}%
           </span>
         </div>
-        <div style={{ width: "100%", height: "6px", background: "#e5e5e5", borderRadius: "9999px", overflow: "hidden" }}>
+        <div style={{ width: "100%", height: "6px", background: "var(--line)", borderRadius: "9999px", overflow: "hidden" }}>
           <div
             style={{
               width: `${progressPercent}%`,
               height: "100%",
-              background: subtotal >= FREE_SHIPPING_THRESHOLD ? "#10b981" : "#000000",
+              background: subtotal >= FREE_SHIPPING_THRESHOLD ? "var(--success)" : "var(--ink)",
               borderRadius: "9999px",
               transition: "width 0.4s ease"
             }}
@@ -128,7 +128,7 @@ const Cart = () => {
       <div style={{ marginBottom: "2.5rem", display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "1rem" }}>
         <div>
           <h1 className="stitch-hero-title" style={{ fontSize: "44px", marginBottom: "0.25rem" }}>
-            Shopping Bag
+            Shopping bag
           </h1>
           <p className="stitch-hero-desc" style={{ fontSize: "15px" }}>
             {cartItemsCount} {cartItemsCount === 1 ? "item" : "items"} ready for checkout.
@@ -138,7 +138,7 @@ const Cart = () => {
           <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>
             arrow_back
           </span>
-          <span>Continue Shopping</span>
+          <span>Continue shopping</span>
         </Link>
       </div>
 
@@ -165,7 +165,7 @@ const Cart = () => {
 
                 {/* Product Info */}
                 <div className="stitch-cart-item-info">
-                  <div style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "0.06em", color: "#8c8e8e", textTransform: "uppercase", marginBottom: "2px" }}>
+                  <div style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "0.005em", color: "var(--faint)", marginBottom: "2px" }}>
                     {item.category || "Essential"}
                   </div>
                   <h3 className="stitch-cart-item-name">{item.name}</h3>
@@ -218,19 +218,19 @@ const Cart = () => {
         {/* Order Summary Card */}
         <div>
           <div className="stitch-summary-card">
-            <h2 className="stitch-summary-title">Order Summary</h2>
+            <h2 className="stitch-summary-title">Order summary</h2>
 
             {/* Promo Code Box */}
             <div style={{ marginBottom: "1.5rem" }}>
               {promoApplied ? (
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "0.65rem 1rem", borderRadius: "8px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "var(--success-soft)", border: "1px solid var(--success-soft)", padding: "0.65rem 1rem", borderRadius: "8px" }}>
                   <div>
-                    <span style={{ fontSize: "12px", fontWeight: 700, color: "#15803d", display: "block" }}>SPHERE10 Applied</span>
-                    <span style={{ fontSize: "11px", color: "#16a34a" }}>-₹{discountAmount.toLocaleString("en-IN")} discount</span>
+                    <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--success)", display: "block" }}>SPHERE10 Applied</span>
+                    <span style={{ fontSize: "11px", color: "var(--success)" }}>-{formatINR(discountAmount)} discount</span>
                   </div>
                   <button
                     onClick={handleRemovePromo}
-                    style={{ background: "none", border: "none", color: "#dc2626", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
+                    style={{ background: "none", border: "none", color: "var(--danger)", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
                   >
                     Remove
                   </button>
@@ -246,7 +246,7 @@ const Cart = () => {
                       flexGrow: 1,
                       padding: "0.55rem 0.85rem",
                       borderRadius: "8px",
-                      border: "1px solid #e5e5e5",
+                      border: "1px solid var(--line)",
                       fontSize: "13px",
                       outline: "none"
                     }}
@@ -257,7 +257,7 @@ const Cart = () => {
                       padding: "0.55rem 1rem",
                       borderRadius: "8px",
                       border: "none",
-                      background: "#000000",
+                      background: "var(--ink)",
                       color: "#ffffff",
                       fontSize: "12px",
                       fontWeight: 700,
@@ -269,7 +269,7 @@ const Cart = () => {
                 </form>
               )}
               {promoError && (
-                <span style={{ display: "block", color: "#dc2626", fontSize: "11px", marginTop: "4px" }}>
+                <span style={{ display: "block", color: "var(--danger)", fontSize: "11px", marginTop: "4px" }}>
                   {promoError}
                 </span>
               )}
@@ -278,36 +278,36 @@ const Cart = () => {
             {/* Line Items */}
             <div style={{ marginBottom: "1.5rem" }}>
               <div className="stitch-summary-row">
-                <span>Items Subtotal</span>
-                <span style={{ fontWeight: 600, color: "#000000" }}>
+                <span>Items subtotal</span>
+                <span style={{ fontWeight: 600, color: "var(--ink)" }}>
                   ₹{subtotal.toLocaleString("en-IN")}
                 </span>
               </div>
 
               {promoApplied && (
-                <div className="stitch-summary-row" style={{ color: "#16a34a" }}>
+                <div className="stitch-summary-row" style={{ color: "var(--success)" }}>
                   <span>Coupon Discount (10%)</span>
-                  <span>-₹{discountAmount.toLocaleString("en-IN")}</span>
+                  <span>-{formatINR(discountAmount)}</span>
                 </div>
               )}
 
               <div className="stitch-summary-row">
                 <span>Pan-India Express Shipping</span>
-                <span style={{ color: shippingCost === 0 ? "#16a34a" : "#000", fontWeight: 600 }}>
-                  {shippingCost === 0 ? "FREE" : "₹99"}
+                <span style={{ color: shippingCost === 0 ? "var(--success)" : "var(--ink)", fontWeight: 600 }}>
+                  {shippingCost === 0 ? "Free" : formatINR(shippingCost)}
                 </span>
               </div>
 
               <div className="stitch-summary-row">
                 <span>Estimated GST (18%)</span>
-                <span>₹{gstTaxes.toLocaleString("en-IN")}</span>
+                <span>{formatINR(gstTaxes)}</span>
               </div>
             </div>
 
             {/* Total */}
             <div className="stitch-summary-row-total">
-              <span>Total Payable</span>
-              <span style={{ fontSize: "22px" }}>₹{grandTotal.toLocaleString("en-IN")}</span>
+              <span>Total payable</span>
+              <span style={{ fontSize: "22px" }}>{formatINR(grandTotal)}</span>
             </div>
 
             <button

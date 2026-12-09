@@ -1,6 +1,10 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 const Product = require("../model/Product");
 const Order = require("../model/order");
+const { escapeRegex, isValidId } = require("../utils/helpers");
+
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.6-flash";
+const MAX_TOOL_ROUNDS = 4;
 
 // Google Gemini Function Declarations (Tools)
 const GEMINI_TOOLS = [
@@ -129,68 +133,6 @@ const GEMINI_TOOLS = [
   }
 ];
 
-const SEED_CATALOG = [
-  {
-    _id: "1",
-    name: "The Weekender Duffle Bag",
-    brand: "ShopSphere Carry",
-    price: 4999,
-    originalPrice: 6999,
-    category: "accessories",
-    rating: 4.9,
-    imageURL: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80",
-    features: ["Waterproof reinforced canvas", "Dedicated ventilated shoe compartment", "YKK antique brass zippers"],
-    inStock: true
-  },
-  {
-    _id: "2",
-    name: "Carry-On Pro Hard Shell Trolley",
-    brand: "Sphere Luggage",
-    price: 8999,
-    originalPrice: 11999,
-    category: "travel",
-    rating: 4.8,
-    imageURL: "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?auto=format&fit=crop&w=800&q=80",
-    features: ["German Bayer Polycarbonate", "360° Hinomoto whisper-quiet spinner wheels", "Built-in TSA lock"],
-    inStock: true
-  },
-  {
-    _id: "3",
-    name: "Nomad Tech Commuter Backpack",
-    brand: "Sphere Living",
-    price: 3499,
-    originalPrice: 4999,
-    category: "accessories",
-    rating: 4.9,
-    imageURL: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80",
-    features: ["16-inch padded laptop sleeve", "Waterproof ballistic nylon", "Luggage pass-through strap"],
-    inStock: true
-  },
-  {
-    _id: "4",
-    name: "Acoustic Silence ANC Headphones",
-    brand: "SonicSphere",
-    price: 14999,
-    originalPrice: 19999,
-    category: "electronics",
-    rating: 4.9,
-    imageURL: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
-    features: ["Hybrid Active Noise Cancellation", "40-hour battery life", "Hi-Res spatial audio"],
-    inStock: true
-  },
-  {
-    _id: "5",
-    name: "Zenith Porcelain Aroma Diffuser",
-    brand: "Sphere Studio",
-    price: 2299,
-    originalPrice: 3299,
-    category: "home",
-    rating: 4.7,
-    imageURL: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=800&q=80",
-    features: ["Ultrasonic cool mist", "Handcrafted matte ceramic cover", "Warm ambient LED glow"],
-    inStock: true
-  }
-];
 
 // Tool Execution Handlers
 async function executeTool(name, input = {}, reqUser = null) {
@@ -200,11 +142,12 @@ async function executeTool(name, input = {}, reqUser = null) {
       let matched = [];
 
       try {
-        let filter = { status: "active" };
-        if (category && category !== "all") filter.category = new RegExp(category, "i");
+        let filter = { status: { $nin: ["draft", "archived"] } };
+        if (category && category !== "all") filter.category = new RegExp(`^${escapeRegex(category)}$`, "i");
         if (maxPrice && !isNaN(maxPrice)) filter.price = { $lte: Number(maxPrice) };
         if (query && query.trim()) {
-          const regex = new RegExp(query.trim(), "i");
+          const words = query.trim().split(/\s+/).filter((w) => w.length > 2).slice(0, 6);
+          const regex = new RegExp(words.length ? words.map(escapeRegex).join("|") : escapeRegex(query.trim()), "i");
           filter.$or = [
             { name: regex },
             { brand: regex },
@@ -213,7 +156,7 @@ async function executeTool(name, input = {}, reqUser = null) {
             { features: { $in: [regex] } }
           ];
         }
-        const dbProducts = await Product.find(filter).limit(Number(limit) || 4).lean();
+        const dbProducts = await Product.find(filter).limit(Math.min(Number(limit) || 4, 8)).lean();
         if (dbProducts && dbProducts.length > 0) {
           matched = dbProducts.map(p => ({
             _id: p._id,
@@ -232,26 +175,6 @@ async function executeTool(name, input = {}, reqUser = null) {
         // DB fallback
       }
 
-      // If DB returned nothing, fallback to SEED_CATALOG
-      if (matched.length === 0) {
-        const rawQ = (query || "").toLowerCase();
-        const stopWords = new Set(["suggest", "show", "me", "the", "a", "an", "find", "best", "top", "under", "for", "please", "can", "you", "durable", "premium"]);
-        const keywords = rawQ.split(/[\s,]+/).filter(w => w.length >= 3 && !stopWords.has(w));
-        const cat = (category || "").toLowerCase();
-
-        matched = SEED_CATALOG.filter(p => {
-          const pText = `${p.name} ${p.brand} ${p.category} ${p.features.join(" ")}`.toLowerCase();
-          const matchKeywords = keywords.length === 0 || keywords.some(k => pText.includes(k));
-          const matchCat = !cat || cat === "all" || p.category.toLowerCase() === cat;
-          const matchPrice = !maxPrice || p.price <= Number(maxPrice);
-          return matchKeywords && matchCat && matchPrice;
-        }).slice(0, Number(limit) || 4);
-
-        if (matched.length === 0) {
-          matched = SEED_CATALOG.slice(0, Number(limit) || 4);
-        }
-      }
-
       return {
         count: matched.length,
         products: matched
@@ -262,10 +185,10 @@ async function executeTool(name, input = {}, reqUser = null) {
       const { productId, productName } = input;
       let product = null;
 
-      if (productId) {
+      if (productId && isValidId(productId)) {
         product = await Product.findById(productId).lean();
       } else if (productName) {
-        product = await Product.findOne({ name: new RegExp(productName.trim(), "i") }).lean();
+        product = await Product.findOne({ name: new RegExp(escapeRegex(String(productName).trim()), "i") }).lean();
       }
 
       if (!product) {
@@ -327,15 +250,17 @@ async function executeTool(name, input = {}, reqUser = null) {
     }
 
     case "track_order": {
-      const { orderId } = input;
-      let query = {};
-      if (orderId.length === 24) {
-        query._id = orderId;
-      } else {
-        query.$where = `this._id.toString().toUpperCase().endsWith('${orderId.toUpperCase()}')`;
+      if (!reqUser) {
+        return { found: false, message: "Please sign in to track an order." };
       }
-
-      const order = await Order.findOne(query).populate("items.product", "name imageURL").lean();
+      const orderId = String(input.orderId || "").trim().replace(/^#/, "").toUpperCase();
+      let order = null;
+      if (isValidId(orderId.toLowerCase())) {
+        order = await Order.findOne({ _id: orderId.toLowerCase(), user: reqUser._id }).populate("items.product", "name imageURL").lean();
+      } else if (orderId.length >= 6) {
+        const mine = await Order.find({ user: reqUser._id }).populate("items.product", "name imageURL").lean();
+        order = mine.find((o) => o._id.toString().toUpperCase().endsWith(orderId)) || null;
+      }
       if (!order) {
         return { found: false, message: `No order matching ID ${orderId} was found.` };
       }
@@ -354,7 +279,7 @@ async function executeTool(name, input = {}, reqUser = null) {
 
     case "add_to_cart_action": {
       const { productId, quantity = 1 } = input;
-      const product = await Product.findById(productId).lean();
+      const product = isValidId(productId) ? await Product.findById(productId).lean() : null;
       if (!product) {
         return { success: false, message: "Product not found to add to bag." };
       }
@@ -383,7 +308,7 @@ async function executeTool(name, input = {}, reqUser = null) {
 
       const { orderId } = input;
       let order = null;
-      if (orderId && orderId.length === 24) {
+      if (orderId && isValidId(orderId)) {
         order = await Order.findOne({ _id: orderId, user: reqUser._id });
       } else if (orderId) {
         const userOrders = await Order.find({ user: reqUser._id });
@@ -411,8 +336,9 @@ async function executeTool(name, input = {}, reqUser = null) {
         };
       }
 
-      // Update status to cancelled
       order.status = "cancelled";
+      order.cancelledAt = new Date();
+      if (order.paymentStatus === "paid") order.paymentStatus = "refunded";
       await order.save();
 
       // Restore inventory
@@ -478,8 +404,12 @@ async function handleFallbackChat(messages, reqUser) {
       } else if (o.status.toLowerCase() === "cancelled") {
         reply = `Your order #${o.shortId} is already cancelled.`;
       } else {
-        const cancelResult = await executeTool("cancel_order", { orderId: o.orderId.toString() }, reqUser);
-        reply = cancelResult.message;
+        reply = `Your most recent order is #${o.shortId} (${o.status}). To cancel it, open the Orders page in your account and choose Cancel order, or reply with "cancel order ${o.shortId}".`;
+        const match = q.match(/cancel\s+(?:order\s+)?#?([a-z0-9]{6,24})/i);
+        if (match && o.shortId.toLowerCase().endsWith(match[1].toLowerCase().slice(-8))) {
+          const cancelResult = await executeTool("cancel_order", { orderId: match[1] }, reqUser);
+          reply = cancelResult.message;
+        }
       }
     }
     return { reply, suggestedProducts: [], cartAction: null };
@@ -536,7 +466,12 @@ async function handleFallbackChat(messages, reqUser) {
 // POST /api/ai/chat
 exports.chatWithAI = async (req, res) => {
   try {
-    const { messages = [] } = req.body;
+    const rawMessages = Array.isArray(req.body?.messages) ? req.body.messages : [];
+    // Keep the request bounded: last 20 turns, 2,000 characters each.
+    const messages = rawMessages.slice(-20).map((m) => ({
+      role: m?.role === "user" ? "user" : "assistant",
+      content: String(m?.content ?? "").slice(0, 2000)
+    }));
     const reqUser = req.user || null;
 
     if (!messages.length) {
@@ -564,7 +499,7 @@ Refusal template: "I am the dedicated ShopSphere Concierge. I am exclusively tra
 5. Customer status: ${reqUser ? `Logged in as ${reqUser.name} (${reqUser.email})` : "Browsing as Guest"}.`;
 
     const model = genAI.getGenerativeModel({
-      model: "gemini-3.6-flash",
+      model: GEMINI_MODEL,
       systemInstruction,
       tools: GEMINI_TOOLS
     });
@@ -594,31 +529,33 @@ Refusal template: "I am the dedicated ShopSphere Concierge. I am exclusively tra
     let suggestedProducts = [];
     let cartAction = null;
 
-    // Check for Function Calls (Tools)
-    const functionCalls = result.response.functionCalls();
-    if (functionCalls && functionCalls.length > 0) {
-      for (const call of functionCalls) {
-        const toolResult = await executeTool(call.name, call.args, reqUser);
+    // Resolve tool calls. Gemini can ask for several at once and may chain more after seeing results,
+    // so answer every call in a single turn and loop a bounded number of times.
+    for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+      const functionCalls = result.response.functionCalls();
+      if (!functionCalls || functionCalls.length === 0) break;
 
+      const responses = [];
+      for (const call of functionCalls) {
+        const toolResult = await executeTool(call.name, call.args || {}, reqUser);
         if (call.name === "search_products" && toolResult.products) {
           suggestedProducts = [...suggestedProducts, ...toolResult.products];
         }
         if (call.name === "add_to_cart_action" && toolResult.success) {
           cartAction = toolResult.product;
         }
-
-        // Send function execution response back to Gemini
-        const functionResponse = await chat.sendMessage([
-          {
-            functionResponse: {
-              name: call.name,
-              response: toolResult
-            }
-          }
-        ]);
-        result = functionResponse;
+        responses.push({ functionResponse: { name: call.name, response: toolResult } });
       }
+      result = await chat.sendMessage(responses);
     }
+
+    const seen = new Set();
+    suggestedProducts = suggestedProducts.filter((p) => {
+      const id = String(p._id);
+      if (seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    }).slice(0, 6);
 
     const reply = result.response.text();
 
@@ -630,7 +567,12 @@ Refusal template: "I am the dedicated ShopSphere Concierge. I am exclusively tra
 
   } catch (error) {
     console.warn("Gemini API Controller Note (Running catalog fallback):", error.message || error);
-    const fallbackResult = await handleFallbackChat(req.body.messages || [], req.user || null);
-    return res.json(fallbackResult);
+    try {
+      const fallbackResult = await handleFallbackChat(Array.isArray(req.body?.messages) ? req.body.messages.slice(-20) : [], req.user || null);
+      return res.json(fallbackResult);
+    } catch (fallbackError) {
+      console.error("Concierge fallback failed:", fallbackError);
+      return res.status(500).json({ message: "The concierge is unavailable right now." });
+    }
   }
 };

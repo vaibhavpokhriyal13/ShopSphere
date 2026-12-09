@@ -6,7 +6,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: #EDEDED;
+  background-color: var(--canvas);
 }
 
 .stitch-auth-main {
@@ -50,7 +50,7 @@
   font-size: 32px;
   font-weight: 700;
   letter-spacing: -0.04em;
-  color: #000000;
+  color: var(--ink);
   margin-bottom: 2.5rem;
   text-decoration: none;
   display: inline-block;
@@ -61,13 +61,13 @@
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.04em;
-  color: #000000;
+  color: var(--ink);
   margin-bottom: 0.5rem;
 }
 
 .stitch-auth-subheading {
   font-size: 16px;
-  color: #5d5f5f;
+  color: var(--muted);
   margin-bottom: 2rem;
 }
 
@@ -80,9 +80,9 @@
   display: block;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #1a1c1c;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--ink);
   margin-bottom: 0.5rem;
 }
 
@@ -107,13 +107,13 @@
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
   border: 1px solid transparent;
   font-size: 15px;
-  color: #1a1c1c;
+  color: var(--ink);
   outline: none;
   transition: border-color 0.2s ease;
 }
 
 .stitch-auth-input:focus {
-  border-color: #000000;
+  border-color: var(--ink);
 }
 
 .stitch-auth-eye-btn {
@@ -121,7 +121,7 @@
   right: 1rem;
   top: 50%;
   transform: translateY(-50%);
-  color: #5d5f5f;
+  color: var(--muted);
   background: none;
   border: none;
   cursor: pointer;
@@ -132,19 +132,19 @@
 }
 
 .stitch-auth-eye-btn:hover {
-  color: #000000;
+  color: var(--ink);
 }
 
 .stitch-auth-submit-btn {
   width: 100%;
   height: 3.5rem;
   border-radius: 9999px;
-  background-color: #000000;
+  background-color: var(--ink);
   color: #ffffff;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   border: none;
   cursor: pointer;
   transition: opacity 0.2s ease, transform 0.2s ease;
@@ -166,15 +166,15 @@
 .stitch-auth-divider-line {
   flex-grow: 1;
   height: 1px;
-  background-color: #cfc4c5;
+  background-color: var(--line-strong);
 }
 
 .stitch-auth-divider-text {
   padding: 0 1rem;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  color: #5d5f5f;
+  letter-spacing: 0.005em;
+  color: var(--muted);
 }
 
 /* Social buttons */
@@ -190,11 +190,11 @@
   border-radius: 9999px;
   background-color: #ffffff;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-  color: #000000;
+  color: var(--ink);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   border: none;
   cursor: pointer;
   display: flex;
@@ -205,18 +205,18 @@
 }
 
 .stitch-auth-social-btn:hover {
-  background-color: #f0f0f0;
+  background-color: var(--line);
 }
 
 .stitch-auth-footer-link {
   margin-top: 2rem;
   text-align: center;
   font-size: 15px;
-  color: #5d5f5f;
+  color: var(--muted);
 }
 
 .stitch-auth-footer-link a {
-  color: #000000;
+  color: var(--ink);
   font-weight: 600;
   text-decoration: underline;
 }
@@ -231,7 +231,7 @@
     display: flex;
     width: 50%;
     padding: 4rem var(--margin-desktop, 64px);
-    background-color: #e5e5e5;
+    background-color: var(--line);
     align-items: center;
     justify-content: center;
     position: relative;
@@ -270,21 +270,21 @@
   font-size: 30px;
   font-weight: 700;
   line-height: 1.15;
-  color: #000000;
+  color: var(--ink);
   margin-bottom: 0.75rem;
   letter-spacing: -0.03em;
 }
 
 .stitch-showcase-card-desc {
   font-size: 16px;
-  color: #5d5f5f;
+  color: var(--muted);
   margin-bottom: 2rem;
   line-height: 1.5;
 }
 
 .stitch-showcase-mockup-bar {
   width: 100%;
-  background: #f9f9f9;
+  background: var(--surface);
   padding: 1rem;
   border-radius: 0.75rem;
   display: flex;
@@ -297,7 +297,7 @@
 .stitch-showcase-mock-icon {
   width: 3.5rem;
   height: 3.5rem;
-  background-color: #E5E5E5;
+  background-color: var(--line);
   border-radius: 0.5rem;
   display: flex;
   align-items: center;

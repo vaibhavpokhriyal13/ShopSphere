@@ -88,7 +88,7 @@ const Addresses = () => {
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!formData.fullName || !formData.phone || !formData.street || !formData.city || !formData.state || !formData.pinCode) {
-      alert("Please fill in all required address fields.")
+      showToast("Check the form", "Please fill in all required address fields.")
       return
     }
 
@@ -104,7 +104,7 @@ const Addresses = () => {
       setModalOpen(false)
       fetchAddresses()
     } catch (err) {
-      alert(err.message || "Failed to save address")
+      showToast("Something went wrong", err.message || "Failed to save address")
     } finally {
       setSubmitting(false)
     }
@@ -117,7 +117,7 @@ const Addresses = () => {
       showToast(null, "Address removed")
       fetchAddresses()
     } catch (err) {
-      alert(err.message || "Failed to delete address")
+      showToast("Something went wrong", err.message || "Failed to delete address")
     }
   }
 
@@ -127,7 +127,7 @@ const Addresses = () => {
       showToast(null, "Default delivery address updated")
       fetchAddresses()
     } catch (err) {
-      alert(err.message || "Failed to set default address")
+      showToast("Something went wrong", err.message || "Failed to set default address")
     }
   }
 
@@ -144,11 +144,11 @@ const Addresses = () => {
         </nav>
 
         <div className="stitch-catalog-eyebrow">
-          DELIVERY DIRECTORY
+          Delivery directory
         </div>
 
         <h1 className="stitch-hero-title">
-          Saved Addresses
+          Saved addresses
         </h1>
 
         <p className="stitch-hero-desc">
@@ -158,8 +158,8 @@ const Addresses = () => {
 
       {/* Action Bar */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2rem", borderBottom: "1px solid rgba(0,0,0,0.07)", paddingBottom: "1rem" }}>
-        <span style={{ fontSize: "13px", color: "#5d5f5f", fontWeight: 600 }}>
-          {addresses.length} {addresses.length === 1 ? "Saved Address" : "Saved Addresses"}
+        <span style={{ fontSize: "13px", color: "var(--muted)", fontWeight: 600 }}>
+          {addresses.length} {addresses.length === 1 ? "Saved address" : "Saved addresses"}
         </span>
 
         <button
@@ -168,13 +168,13 @@ const Addresses = () => {
           style={{ padding: "0.5rem 1.25rem" }}
         >
           <span className="material-symbols-outlined" style={{ fontSize: "16px" }}>add</span>
-          <span>Add New Address</span>
+          <span>Add new address</span>
         </button>
       </div>
 
       {/* Addresses Grid */}
       {loading ? (
-        <div style={{ textAlign: "center", padding: "4rem 0", color: "#5d5f5f" }}>
+        <div style={{ textAlign: "center", padding: "4rem 0", color: "var(--muted)" }}>
           <span className="material-symbols-outlined" style={{ fontSize: "36px", animation: "spin 1s linear infinite" }}>
             sync
           </span>
@@ -199,7 +199,7 @@ const Addresses = () => {
               style={{
                 background: "#ffffff",
                 borderRadius: "16px",
-                border: addr.isDefault ? "2px solid #000000" : "1px solid rgba(0,0,0,0.08)",
+                border: addr.isDefault ? "2px solid var(--ink)" : "1px solid rgba(0,0,0,0.08)",
                 padding: "1.5rem",
                 boxShadow: addr.isDefault ? "0 8px 24px rgba(0,0,0,0.06)" : "0 2px 8px rgba(0,0,0,0.02)",
                 position: "relative",
@@ -212,12 +212,11 @@ const Addresses = () => {
                 <div style={{ position: "absolute", top: "14px", right: "14px" }}>
                   <span
                     style={{
-                      background: "#000000",
+                      background: "var(--ink)",
                       color: "#ffffff",
                       fontSize: "10px",
                       fontWeight: 700,
-                      letterSpacing: "0.08em",
-                      textTransform: "uppercase",
+                      letterSpacing: "0.005em",
                       padding: "3px 8px",
                       borderRadius: "9999px"
                     }}
@@ -227,10 +226,10 @@ const Addresses = () => {
                 </div>
               )}
 
-              <div style={{ fontSize: "16px", fontWeight: 700, color: "#000", marginBottom: "4px" }}>
+              <div style={{ fontSize: "16px", fontWeight: 700, color: "var(--ink)", marginBottom: "4px" }}>
                 {addr.fullName}
               </div>
-              <div style={{ fontSize: "13px", color: "#5d5f5f", marginBottom: "1rem" }}>
+              <div style={{ fontSize: "13px", color: "var(--muted)", marginBottom: "1rem" }}>
                 📞 {addr.phone}
               </div>
 
@@ -245,13 +244,13 @@ const Addresses = () => {
                 <div style={{ display: "flex", gap: "10px" }}>
                   <button
                     onClick={() => openEditModal(addr)}
-                    style={{ background: "none", border: "none", fontSize: "13px", fontWeight: 600, color: "#000", cursor: "pointer", textDecoration: "underline" }}
+                    style={{ background: "none", border: "none", fontSize: "13px", fontWeight: 600, color: "var(--ink)", cursor: "pointer", textDecoration: "underline" }}
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDelete(addr._id)}
-                    style={{ background: "none", border: "none", fontSize: "13px", fontWeight: 600, color: "#e11d48", cursor: "pointer" }}
+                    style={{ background: "none", border: "none", fontSize: "13px", fontWeight: 600, color: "var(--danger)", cursor: "pointer" }}
                   >
                     Delete
                   </button>
@@ -280,9 +279,9 @@ const Addresses = () => {
             onClick={e => e.stopPropagation()}
             style={{ maxWidth: "560px", margin: "auto", borderRadius: "20px" }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #f0f0f0", paddingBottom: "1rem" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--line)", paddingBottom: "1rem" }}>
               <h3 style={{ fontSize: "18px", fontWeight: 700, margin: 0 }}>
-                {editingAddress ? "Edit Address" : "Add Delivery Address"}
+                {editingAddress ? "Edit address" : "Add delivery address"}
               </h3>
               <button onClick={() => setModalOpen(false)} style={{ background: "none", border: "none", cursor: "pointer" }}>
                 <span className="material-symbols-outlined">close</span>
@@ -292,7 +291,7 @@ const Addresses = () => {
             <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "1rem" }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                 <div>
-                  <label style={{ fontSize: "12px", fontWeight: 600, color: "#5d5f5f", display: "block", marginBottom: "4px" }}>
+                  <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--muted)", display: "block", marginBottom: "4px" }}>
                     Full Name *
                   </label>
                   <input
@@ -300,11 +299,11 @@ const Addresses = () => {
                     required
                     value={formData.fullName}
                     onChange={e => setFormData({ ...formData, fullName: e.target.value })}
-                    style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e5e5e5", fontSize: "14px" }}
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "14px" }}
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: "12px", fontWeight: 600, color: "#5d5f5f", display: "block", marginBottom: "4px" }}>
+                  <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--muted)", display: "block", marginBottom: "4px" }}>
                     Phone Number *
                   </label>
                   <input
@@ -312,13 +311,13 @@ const Addresses = () => {
                     required
                     value={formData.phone}
                     onChange={e => setFormData({ ...formData, phone: e.target.value })}
-                    style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e5e5e5", fontSize: "14px" }}
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "14px" }}
                   />
                 </div>
               </div>
 
               <div>
-                <label style={{ fontSize: "12px", fontWeight: 600, color: "#5d5f5f", display: "block", marginBottom: "4px" }}>
+                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--muted)", display: "block", marginBottom: "4px" }}>
                   Street Address / House No. *
                 </label>
                 <input
@@ -326,25 +325,25 @@ const Addresses = () => {
                   required
                   value={formData.street}
                   onChange={e => setFormData({ ...formData, street: e.target.value })}
-                  style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e5e5e5", fontSize: "14px" }}
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "14px" }}
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: "12px", fontWeight: 600, color: "#5d5f5f", display: "block", marginBottom: "4px" }}>
+                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--muted)", display: "block", marginBottom: "4px" }}>
                   Apartment, Suite, Landmark (Optional)
                 </label>
                 <input
                   type="text"
                   value={formData.apartment}
                   onChange={e => setFormData({ ...formData, apartment: e.target.value })}
-                  style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e5e5e5", fontSize: "14px" }}
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "14px" }}
                 />
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px" }}>
                 <div>
-                  <label style={{ fontSize: "12px", fontWeight: 600, color: "#5d5f5f", display: "block", marginBottom: "4px" }}>
+                  <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--muted)", display: "block", marginBottom: "4px" }}>
                     City *
                   </label>
                   <input
@@ -352,11 +351,11 @@ const Addresses = () => {
                     required
                     value={formData.city}
                     onChange={e => setFormData({ ...formData, city: e.target.value })}
-                    style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e5e5e5", fontSize: "14px" }}
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "14px" }}
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: "12px", fontWeight: 600, color: "#5d5f5f", display: "block", marginBottom: "4px" }}>
+                  <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--muted)", display: "block", marginBottom: "4px" }}>
                     State *
                   </label>
                   <input
@@ -364,11 +363,11 @@ const Addresses = () => {
                     required
                     value={formData.state}
                     onChange={e => setFormData({ ...formData, state: e.target.value })}
-                    style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e5e5e5", fontSize: "14px" }}
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "14px" }}
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: "12px", fontWeight: 600, color: "#5d5f5f", display: "block", marginBottom: "4px" }}>
+                  <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--muted)", display: "block", marginBottom: "4px" }}>
                     PIN Code *
                   </label>
                   <input
@@ -377,7 +376,7 @@ const Addresses = () => {
                     maxLength={6}
                     value={formData.pinCode}
                     onChange={e => setFormData({ ...formData, pinCode: e.target.value })}
-                    style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e5e5e5", fontSize: "14px" }}
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "14px" }}
                   />
                 </div>
               </div>
@@ -389,7 +388,7 @@ const Addresses = () => {
                   checked={formData.isDefault}
                   onChange={e => setFormData({ ...formData, isDefault: e.target.checked })}
                 />
-                <label htmlFor="isDefault" style={{ fontSize: "13px", fontWeight: 600, color: "#000", cursor: "pointer" }}>
+                <label htmlFor="isDefault" style={{ fontSize: "13px", fontWeight: 600, color: "var(--ink)", cursor: "pointer" }}>
                   Make this my default shipping address
                 </label>
               </div>
@@ -409,7 +408,7 @@ const Addresses = () => {
                   className="stitch-checkout-btn"
                   style={{ flex: 2 }}
                 >
-                  {submitting ? "Saving..." : editingAddress ? "Update Address" : "Save Address"}
+                  {submitting ? "Saving..." : editingAddress ? "Update address" : "Save address"}
                 </button>
               </div>
             </form>

@@ -49,7 +49,7 @@ const PaymentMethods = () => {
       await userAPI.updatePaymentPreferences({ preferredMethod, upiId })
       showToast(null, "Payment preferences updated successfully")
     } catch (err) {
-      alert(err.message || "Failed to update payment preferences")
+      showToast("Something went wrong", err.message || "Failed to update payment preferences")
     } finally {
       setSaving(false)
     }
@@ -64,15 +64,15 @@ const PaymentMethods = () => {
           <span className="stitch-breadcrumb-sep">/</span>
           <Link to="/profile" className="stitch-breadcrumb-link">Account</Link>
           <span className="stitch-breadcrumb-sep">/</span>
-          <span className="stitch-breadcrumb-current">Payment Methods</span>
+          <span className="stitch-breadcrumb-current">Payment methods</span>
         </nav>
 
         <div className="stitch-catalog-eyebrow">
-          CHECKOUT PREFERENCES
+          Checkout preferences
         </div>
 
         <h1 className="stitch-hero-title">
-          Payment Methods
+          Payment methods
         </h1>
 
         <p className="stitch-hero-desc">
@@ -93,14 +93,14 @@ const PaymentMethods = () => {
           border: "1px solid rgba(0,0,0,0.06)"
         }}
       >
-        <span className="material-symbols-outlined" style={{ fontSize: "28px", color: "#15803d" }}>
+        <span className="material-symbols-outlined" style={{ fontSize: "28px", color: "var(--success)" }}>
           verified_user
         </span>
         <div>
-          <h3 style={{ fontSize: "14px", fontWeight: 700, margin: "0 0 2px", color: "#000" }}>
+          <h3 style={{ fontSize: "14px", fontWeight: 700, margin: "0 0 2px", color: "var(--ink)" }}>
             PCI-DSS Level 1 Certified Security
           </h3>
-          <p style={{ fontSize: "12px", color: "#5d5f5f", margin: 0, lineHeight: 1.4 }}>
+          <p style={{ fontSize: "12px", color: "var(--muted)", margin: 0, lineHeight: 1.4 }}>
             ShopSphere complies with RBI regulations and does not store raw credit card numbers or CVVs. All sensitive tokenization is managed through Razorpay’s encrypted payment gateway.
           </p>
         </div>
@@ -109,17 +109,17 @@ const PaymentMethods = () => {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "2rem", marginBottom: "4rem" }}>
         {/* Preferred Payment Settings */}
         <div style={{ background: "#ffffff", borderRadius: "16px", border: "1px solid rgba(0,0,0,0.08)", padding: "1.5rem", boxShadow: "0 2px 8px rgba(0,0,0,0.02)" }}>
-          <h2 style={{ fontSize: "18px", fontWeight: 700, margin: "0 0 6px", color: "#000" }}>
-            Default Payment Preferences
+          <h2 style={{ fontSize: "18px", fontWeight: 700, margin: "0 0 6px", color: "var(--ink)" }}>
+            Default payment preferences
           </h2>
-          <p style={{ fontSize: "13px", color: "#5d5f5f", marginBottom: "1.5rem" }}>
+          <p style={{ fontSize: "13px", color: "var(--muted)", marginBottom: "1.5rem" }}>
             Select your preferred payment method to streamline the one-click checkout flow.
           </p>
 
           <form onSubmit={handleSavePreferences} style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
             <div>
-              <label style={{ fontSize: "12px", fontWeight: 700, textTransform: "uppercase", color: "#8c8e8e", display: "block", marginBottom: "8px" }}>
-                Primary Checkout Method
+              <label style={{ fontSize: "12px", fontWeight: 700, color: "var(--faint)", display: "block", marginBottom: "8px" }}>
+                Primary checkout method
               </label>
 
               <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -138,8 +138,8 @@ const PaymentMethods = () => {
                       padding: "12px 14px",
                       borderRadius: "10px",
                       border: "1px solid",
-                      borderColor: preferredMethod === mode.id ? "#000" : "#e5e5e5",
-                      background: preferredMethod === mode.id ? "#f9fafb" : "#fff",
+                      borderColor: preferredMethod === mode.id ? "var(--ink)" : "var(--line)",
+                      background: preferredMethod === mode.id ? "var(--surface)" : "#fff",
                       cursor: "pointer"
                     }}
                   >
@@ -151,8 +151,8 @@ const PaymentMethods = () => {
                       style={{ marginTop: "3px" }}
                     />
                     <div>
-                      <div style={{ fontSize: "14px", fontWeight: 600, color: "#000" }}>{mode.title}</div>
-                      <div style={{ fontSize: "12px", color: "#5d5f5f" }}>{mode.desc}</div>
+                      <div style={{ fontSize: "14px", fontWeight: 600, color: "var(--ink)" }}>{mode.title}</div>
+                      <div style={{ fontSize: "12px", color: "var(--muted)" }}>{mode.desc}</div>
                     </div>
                   </label>
                 ))}
@@ -161,7 +161,7 @@ const PaymentMethods = () => {
 
             {preferredMethod === "UPI" && (
               <div>
-                <label style={{ fontSize: "12px", fontWeight: 700, textTransform: "uppercase", color: "#8c8e8e", display: "block", marginBottom: "6px" }}>
+                <label style={{ fontSize: "12px", fontWeight: 700, color: "var(--faint)", display: "block", marginBottom: "6px" }}>
                   Saved UPI VPA Handle (Optional)
                 </label>
                 <input
@@ -169,7 +169,7 @@ const PaymentMethods = () => {
                   placeholder="e.g. mobile@okhdfcbank or user@paytm"
                   value={upiId}
                   onChange={e => setUpiId(e.target.value)}
-                  style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid #e5e5e5", fontSize: "14px" }}
+                  style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "14px" }}
                 />
               </div>
             )}
@@ -180,44 +180,44 @@ const PaymentMethods = () => {
               className="stitch-checkout-btn"
               style={{ width: "100%", marginTop: "0.5rem" }}
             >
-              {saving ? "Saving Preferences..." : "Save Payment Preferences"}
+              {saving ? "Saving preferences..." : "Save payment preferences"}
             </button>
           </form>
         </div>
 
         {/* Accepted Payment Rails */}
-        <div style={{ background: "#fafafa", borderRadius: "16px", border: "1px solid rgba(0,0,0,0.06)", padding: "1.5rem", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+        <div style={{ background: "var(--surface)", borderRadius: "16px", border: "1px solid rgba(0,0,0,0.06)", padding: "1.5rem", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
           <div>
-            <h2 style={{ fontSize: "16px", fontWeight: 700, margin: "0 0 6px", color: "#000" }}>
-              Accepted Payment Instruments
+            <h2 style={{ fontSize: "16px", fontWeight: 700, margin: "0 0 6px", color: "var(--ink)" }}>
+              Accepted payment instruments
             </h2>
-            <p style={{ fontSize: "13px", color: "#5d5f5f", margin: 0, lineHeight: 1.5 }}>
+            <p style={{ fontSize: "13px", color: "var(--muted)", margin: 0, lineHeight: 1.5 }}>
               All transactions on ShopSphere India are encrypted with 256-bit SSL protection and routed via RBI-authorized payment aggregators.
             </p>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "12px", background: "#fff", padding: "12px 14px", borderRadius: "10px", border: "1px solid #e5e5e5" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", background: "#fff", padding: "12px 14px", borderRadius: "10px", border: "1px solid var(--line)" }}>
               <span className="material-symbols-outlined" style={{ fontSize: "24px" }}>qr_code_scanner</span>
               <div>
                 <strong style={{ fontSize: "13px", display: "block" }}>Instant UPI Collect &amp; QR</strong>
-                <span style={{ fontSize: "12px", color: "#5d5f5f" }}>Zero convenience charges across all UPI apps</span>
+                <span style={{ fontSize: "12px", color: "var(--muted)" }}>Zero convenience charges across all UPI apps</span>
               </div>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "12px", background: "#fff", padding: "12px 14px", borderRadius: "10px", border: "1px solid #e5e5e5" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", background: "#fff", padding: "12px 14px", borderRadius: "10px", border: "1px solid var(--line)" }}>
               <span className="material-symbols-outlined" style={{ fontSize: "24px" }}>credit_card</span>
               <div>
                 <strong style={{ fontSize: "13px", display: "block" }}>Domestic &amp; International Cards</strong>
-                <span style={{ fontSize: "12px", color: "#5d5f5f" }}>3D Secure OTP authentication enabled</span>
+                <span style={{ fontSize: "12px", color: "var(--muted)" }}>3D Secure OTP authentication enabled</span>
               </div>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "12px", background: "#fff", padding: "12px 14px", borderRadius: "10px", border: "1px solid #e5e5e5" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", background: "#fff", padding: "12px 14px", borderRadius: "10px", border: "1px solid var(--line)" }}>
               <span className="material-symbols-outlined" style={{ fontSize: "24px" }}>local_shipping</span>
               <div>
                 <strong style={{ fontSize: "13px", display: "block" }}>Pay on Delivery (Cash / UPI)</strong>
-                <span style={{ fontSize: "12px", color: "#5d5f5f" }}>Available across 24,000+ PIN codes in India</span>
+                <span style={{ fontSize: "12px", color: "var(--muted)" }}>Available across 24,000+ PIN codes in India</span>
               </div>
             </div>
           </div>

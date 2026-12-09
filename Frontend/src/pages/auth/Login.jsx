@@ -89,7 +89,7 @@ const Login = () => {
   }
 
   const handleGoogleLogin = () => {
-    showToast("Feature Coming Soon", "Google Sign-In is coming soon! Please sign in using your email & password.")
+    showToast("Feature coming soon", "Google Sign-In is coming soon! Please sign in using your email & password.")
   }
 
   return (
@@ -101,14 +101,14 @@ const Login = () => {
             {/* Brand Anchor */}
             <div>
               <Link to="/" className="stitch-auth-brand">
-                SHOPSPHERE
+                ShopSphere
               </Link>
             </div>
 
             {/* Welcome Text */}
             <div style={{ marginBottom: "2rem" }}>
               <h2 className="stitch-auth-heading">
-                {needsVerification ? "Verify Your Email" : "Welcome Back"}
+                {needsVerification ? "Verify your email" : "Welcome back"}
               </h2>
               <p className="stitch-auth-subheading">
                 {needsVerification
@@ -121,12 +121,12 @@ const Login = () => {
 
             {/* Error / Info banner */}
             {(error || localError) && (
-              <div style={{ background: "#fee2e2", color: "#dc2626", padding: "0.75rem 1rem", borderRadius: "8px", fontSize: "14px", marginBottom: "1.5rem" }}>
+              <div style={{ background: "var(--danger-soft)", color: "var(--danger)", padding: "0.75rem 1rem", borderRadius: "8px", fontSize: "14px", marginBottom: "1.5rem" }}>
                 {localError || error}
               </div>
             )}
             {otpMsg && (
-              <div style={{ background: "#dcfce7", color: "#15803d", padding: "0.75rem 1rem", borderRadius: "8px", fontSize: "14px", marginBottom: "1.5rem" }}>
+              <div style={{ background: "var(--success-soft)", color: "var(--success)", padding: "0.75rem 1rem", borderRadius: "8px", fontSize: "14px", marginBottom: "1.5rem" }}>
                 {otpMsg}
               </div>
             )}
@@ -147,22 +147,22 @@ const Login = () => {
                     onChange={(e) => setOtpCode(e.target.value)}
                     placeholder="• • • • • •"
                     className="stitch-auth-input"
-                    style={{ letterSpacing: "0.2em", fontSize: "18px", textAlign: "center" }}
+                    style={{ letterSpacing: "0.005em", fontSize: "18px", textAlign: "center" }}
                   />
 
                 </div>
 
                 <button type="submit" disabled={loading} className="stitch-auth-submit-btn">
-                  {loading ? "VERIFYING..." : "VERIFY & SIGN IN"}
+                  {loading ? "Verifying..." : "Verify and sign in"}
                 </button>
 
                 <div style={{ display: "flex", justifyContent: "space-between", marginTop: "1.25rem", fontSize: "13px" }}>
                   <button
                     type="button"
                     onClick={handleResendOTP}
-                    style={{ background: "none", border: "none", color: "#000", fontWeight: 700, textDecoration: "underline", cursor: "pointer" }}
+                    style={{ background: "none", border: "none", color: "var(--ink)", fontWeight: 700, textDecoration: "underline", cursor: "pointer" }}
                   >
-                    Resend Code
+                    Resend code
                   </button>
                   <button
                     type="button"
@@ -170,7 +170,7 @@ const Login = () => {
                       setNeedsVerification(false)
                       setLocalError("")
                     }}
-                    style={{ background: "none", border: "none", color: "#5d5f5f", cursor: "pointer" }}
+                    style={{ background: "none", border: "none", color: "var(--muted)", cursor: "pointer" }}
                   >
                     Back to Password Login
                   </button>
@@ -181,7 +181,7 @@ const Login = () => {
               <form onSubmit={handleSubmit}>
                 <div className="stitch-auth-field">
                   <label className="stitch-auth-label" htmlFor="email">
-                    EMAIL
+                    Email
                   </label>
                   <input
                     id="email"
@@ -198,7 +198,7 @@ const Login = () => {
                 <div className="stitch-auth-field">
                   <div className="stitch-auth-label-row">
                     <label className="stitch-auth-label" htmlFor="password" style={{ marginBottom: 0 }}>
-                      PASSWORD
+                      Password
                     </label>
                   </div>
                   <div className="stitch-auth-input-wrap">
@@ -227,7 +227,7 @@ const Login = () => {
                 </div>
 
                 <button type="submit" disabled={loading} className="stitch-auth-submit-btn">
-                  {loading ? "SIGNING IN..." : "SIGN IN"}
+                  {loading ? "Signing in..." : "Sign in"}
                 </button>
               </form>
             )}
@@ -266,7 +266,7 @@ const Login = () => {
                         fill="#EA4335"
                       />
                     </svg>
-                    CONTINUE WITH GOOGLE
+                    Continue with Google
                   </button>
                 </div>
 
@@ -289,12 +289,12 @@ const Login = () => {
           <div className="stitch-glass-showcase-card">
             <span
               className="material-symbols-outlined"
-              style={{ fontSize: "48px", color: "#000000", marginBottom: "1.5rem" }}
+              style={{ fontSize: "48px", color: "var(--ink)", marginBottom: "1.5rem" }}
             >
               diamond
             </span>
             <h3 className="stitch-showcase-card-title">
-              Elevate Your Shopping Journey.
+              Elevate your shopping journey.
             </h3>
             <p className="stitch-showcase-card-desc">
               Experience a curated selection of premium goods, designed for the discerning individual across India. Less, but better.
@@ -303,13 +303,13 @@ const Login = () => {
             {/* Mini UI Mockup */}
             <div className="stitch-showcase-mockup-bar">
               <div className="stitch-showcase-mock-icon">
-                <span className="material-symbols-outlined" style={{ fontSize: "24px", color: "#5d5f5f" }}>
+                <span className="material-symbols-outlined" style={{ fontSize: "24px", color: "var(--muted)" }}>
                   shopping_bag
                 </span>
               </div>
               <div style={{ flexGrow: 1 }}>
-                <div style={{ height: "14px", width: "75%", backgroundColor: "#e2e2e2", borderRadius: "4px", marginBottom: "8px" }} />
-                <div style={{ height: "10px", width: "50%", backgroundColor: "#cfc4c5", borderRadius: "4px" }} />
+                <div style={{ height: "14px", width: "75%", backgroundColor: "var(--line)", borderRadius: "4px", marginBottom: "8px" }} />
+                <div style={{ height: "10px", width: "50%", backgroundColor: "var(--line-strong)", borderRadius: "4px" }} />
               </div>
             </div>
           </div>

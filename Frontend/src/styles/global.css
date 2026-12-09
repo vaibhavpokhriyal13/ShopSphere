@@ -1,21 +1,54 @@
 /* ==========================================================================
-   ShopSphere Design Tokens & Global Styles
+   ShopSphere design tokens and global styles
+   Every colour and font family used by the app is defined here.
    ========================================================================== */
 
 :root {
-  --primary: #000000;
+  /* Colour: warm paper neutrals, near-black ink, one terracotta accent */
+  --ink: #1d1b18;
+  --ink-soft: #3b3833;
+  --muted: #6b665e;
+  --faint: #9a948a;
+  --line: #e3ddd3;
+  --line-strong: #cfc7ba;
+  --canvas: #f3f0ea;
+  --surface: #fbfaf7;
+  --surface-raised: #ffffff;
+  --surface-sunken: #ebe6dd;
+  --accent: #b4532a;
+  --accent-ink: #ffffff;
+  --accent-soft: #f6e5dc;
+  --success: #2e7a4e;
+  --success-soft: #e3f1e8;
+  --danger: #b3261e;
+  --danger-soft: #fbe4e1;
+  --warning: #9a6a00;
+  --warning-soft: #fbf0d6;
+  --focus-ring: #b4532a;
+
+  /* Legacy aliases kept so older selectors keep resolving */
+  --primary: var(--ink);
   --on-primary: #ffffff;
-  --secondary: #5d5f5f;
-  --background: #EDEDED;
-  --surface: #f9f9f9;
-  --surface-container-high: #e8e8e8;
-  --surface-variant: #e2e2e2;
-  --max-width: 1440px;
-  --margin-desktop: 64px;
+  --secondary: var(--muted);
+  --background: var(--canvas);
+  --surface-container-high: var(--surface-sunken);
+  --surface-variant: var(--line);
+
+  /* Type: one display face for headings, one text face for everything else */
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Layout */
+  --max-width: 1360px;
+  --margin-desktop: clamp(24px, 4vw, 64px);
   --margin-mobile: 20px;
   --gutter: 24px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 9999px;
 
-  /* Global Animation & Motion Tokens */
+  /* Motion: transform and opacity only */
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quad: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
@@ -30,19 +63,36 @@
   padding: 0;
 }
 
+html {
+  overflow-x: clip;
+}
+
 img {
   max-width: 100%;
   height: auto;
 }
 
-
 body {
-  background-color: var(--background);
-  color: #1a1c1c;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.5;
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 a {
@@ -51,8 +101,14 @@ a {
   transition: color var(--dur-fast) var(--ease-out-quad), opacity var(--dur-fast) var(--ease-out-quad);
 }
 
-button {
+button,
+input,
+select,
+textarea {
   font-family: inherit;
+}
+
+button {
   cursor: pointer;
   border: none;
   background: none;
@@ -60,27 +116,60 @@ button {
   transition: transform var(--dur-fast) var(--ease-spring), opacity var(--dur-fast) var(--ease-out-quad), background-color var(--dur-fast) var(--ease-out-quad);
 }
 
-button:active {
+button:active:not(:disabled) {
   transform: scale(0.97);
 }
 
-/* Subtle Page Entrance Animation */
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Keyboard focus: always visible, never on mouse click */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline-offset: 1px;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Page entrance: opacity only, and content is visible if animation never runs */
 .stitch-page-enter {
-  animation: stitchPageFadeIn var(--dur-norm) var(--ease-spring) forwards;
+  animation: stitchPageFadeIn var(--dur-norm) var(--ease-out-quad) both;
 }
 
 @keyframes stitchPageFadeIn {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+    opacity: 0.001;
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
-/* Reusable Stagger Keyframe */
 @keyframes stitchElementEntrance {
   from {
     opacity: 0;
@@ -92,7 +181,6 @@ button:active {
   }
 }
 
-/* Global Icon Animation Helper */
 .material-symbols-outlined {
   transition: transform var(--dur-fast) var(--ease-spring), color var(--dur-fast) var(--ease-out-quad);
 }
@@ -111,7 +199,63 @@ button:active {
   }
 }
 
-/* Accessibility: Respect Reduced Motion Preferences */
+/* Home hero product badge */
+.storefront-hero-badge-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.storefront-hero-badge-meta {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Control type scale. Labels and buttons are sentence case, so they need real sizes. */
+.storefront-hero-btn-primary,
+.storefront-hero-btn-secondary,
+.stitch-checkout-btn,
+.stitch-complete-btn {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.stitch-card-add-btn {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stitch-nav-link {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.stitch-auth-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.stitch-auth-input,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="number"],
+input[type="search"],
+select,
+textarea {
+  font-size: 16px;
+}
+
+.storefront-hero-heading {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -5,6 +5,7 @@ import { fetchProducts, selectAllProducts, selectProductsLoading } from "../../r
 import ProductCard from "../../components/product/ProductCard"
 import { ProductSkeletonGrid } from "../../components/product/ProductSkeleton"
 import "../../styles/pages.css"
+import { inCategory } from "../../data/categories"
 
 const CURATED_THEMES = [
   { id: "all", label: "All Curations" },
@@ -32,11 +33,11 @@ const Explore = () => {
     if (activeTheme === "trending") {
       list = list.filter(p => p.isTrending || p.rating >= 4.8)
     } else if (activeTheme === "travel-ready") {
-      list = list.filter(p => p.category === "travel" || p.category === "accessories")
+      list = list.filter(p => inCategory(p, "travel") || inCategory(p, "accessories"))
     } else if (activeTheme === "work-studio") {
-      list = list.filter(p => p.category === "electronics")
+      list = list.filter(p => inCategory(p, "electronics"))
     } else if (activeTheme === "minimal-living") {
-      list = list.filter(p => p.category === "home")
+      list = list.filter(p => inCategory(p, "home"))
     }
 
     if (searchQuery.trim()) {
@@ -62,11 +63,11 @@ const Explore = () => {
         </nav>
 
         <div className="stitch-catalog-eyebrow">
-          EDITORIAL DISCOVERY
+          Editorial discovery
         </div>
 
         <h1 className="stitch-hero-title">
-          Explore Catalog
+          Explore catalog
         </h1>
 
         <p className="stitch-hero-desc">
@@ -77,7 +78,7 @@ const Explore = () => {
       {/* Featured Editorial Banner */}
       <section
         style={{
-          background: "#000000",
+          background: "var(--ink)",
           color: "#ffffff",
           borderRadius: "20px",
           padding: "2.5rem 2rem",
@@ -91,7 +92,7 @@ const Explore = () => {
         }}
       >
         <div style={{ maxWidth: "560px" }}>
-          <span style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#a1a1aa" }}>
+          <span style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "0.005em", color: "#a1a1aa" }}>
             2026 Material Edition
           </span>
           <h2 style={{ fontSize: "28px", fontWeight: 700, margin: "6px 0 10px", lineHeight: 1.2 }}>
@@ -107,17 +108,16 @@ const Explore = () => {
             to="/shop?category=travel"
             style={{
               background: "#ffffff",
-              color: "#000000",
+              color: "var(--ink)",
               padding: "0.75rem 1.4rem",
               borderRadius: "9999px",
               fontSize: "12px",
               fontWeight: 700,
               textDecoration: "none",
-              letterSpacing: "0.04em",
-              textTransform: "uppercase"
+              letterSpacing: "0.005em"
             }}
           >
-            Shop Luggage
+            Shop luggage
           </Link>
           <Link
             to="/shop?category=electronics"
@@ -130,11 +130,10 @@ const Explore = () => {
               fontSize: "12px",
               fontWeight: 700,
               textDecoration: "none",
-              letterSpacing: "0.04em",
-              textTransform: "uppercase"
+              letterSpacing: "0.005em"
             }}
           >
-            Shop Audio
+            Shop audio
           </Link>
         </div>
       </section>
@@ -150,9 +149,9 @@ const Explore = () => {
                 onClick={() => setActiveTheme(theme.id)}
                 className="stitch-filter-pill"
                 style={{
-                  background: isActive ? "#000000" : "#ffffff",
-                  color: isActive ? "#ffffff" : "#000000",
-                  borderColor: isActive ? "#000000" : "rgba(0,0,0,0.12)",
+                  background: isActive ? "var(--ink)" : "#ffffff",
+                  color: isActive ? "#ffffff" : "var(--ink)",
+                  borderColor: isActive ? "var(--ink)" : "rgba(0,0,0,0.12)",
                   boxShadow: isActive ? "0 2px 8px rgba(0,0,0,0.15)" : "0 1px 4px rgba(0,0,0,0.04)",
                   padding: "0.5rem 1.1rem"
                 }}
@@ -165,7 +164,7 @@ const Explore = () => {
 
         {/* Search Bar */}
         <div style={{ position: "relative", minWidth: "240px", flexGrow: 1, maxWidth: "340px" }}>
-          <span className="material-symbols-outlined" style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#8c8e8e", fontSize: "16px" }}>
+          <span className="material-symbols-outlined" style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--faint)", fontSize: "16px" }}>
             search
           </span>
           <input
@@ -186,7 +185,7 @@ const Explore = () => {
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
-              style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#8c8e8e" }}
+              style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--faint)" }}
             >
               <span className="material-symbols-outlined" style={{ fontSize: "14px" }}>close</span>
             </button>
@@ -196,7 +195,7 @@ const Explore = () => {
 
       {/* Dynamic Count Banner */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.75rem", borderBottom: "1px solid rgba(0,0,0,0.07)", paddingBottom: "0.75rem" }}>
-        <span style={{ fontSize: "12px", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "#8c8e8e" }}>
+        <span style={{ fontSize: "12px", fontWeight: 700, letterSpacing: "0.005em", color: "var(--faint)" }}>
           Showing {filteredProducts.length} Curated {filteredProducts.length === 1 ? "Item" : "Items"}
         </span>
       </div>
@@ -210,7 +209,7 @@ const Explore = () => {
           <h2 className="stitch-empty-title">No items found</h2>
           <p className="stitch-empty-desc">No products matched your exploration criteria. Try picking another curation theme.</p>
           <button onClick={() => { setActiveTheme("all"); setSearchQuery(""); }} className="stitch-checkout-btn" style={{ maxWidth: "200px" }}>
-            Reset Filters
+            Reset filters
           </button>
         </div>
       ) : (

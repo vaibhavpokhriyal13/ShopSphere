@@ -166,7 +166,7 @@ const products = [
         name: "Ergonomic Mesh Task Desk Chair",
         price: 13999,
         description: "Engineered for 8+ hour work sessions with breathable Korean mesh, dynamic self-adjusting lumbar support, tilt-lock recline, and smooth multi-surface wheels.",
-        imageURL: "https://images.unsplash.com/photo-1580481077197-0f8188e7d23d?auto=format&fit=crop&w=800&q=80",
+        imageURL: "https://images.unsplash.com/photo-1580480055273-228ff5388ef8?auto=format&fit=crop&w=800&q=80",
         category: "Home & Kitchen",
         brand: "ErgoComfort",
         countInStock: 14,
@@ -177,7 +177,7 @@ const products = [
         name: "Enameled Cast Iron Dutch Oven (5.5L)",
         price: 4999,
         description: "Heavyweight enameled cast iron delivers superior heat distribution and locking steam lid, ideal for artisan sourdough baking, slow braises, and stews.",
-        imageURL: "https://images.unsplash.com/photo-1584990347449-39958eb75eb7?auto=format&fit=crop&w=800&q=80",
+        imageURL: "https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?auto=format&fit=crop&w=800&q=80",
         category: "Home & Kitchen",
         brand: "Artisan Kitchen",
         countInStock: 22,
@@ -290,13 +290,15 @@ const importData = async () => {
         const createdProducts = await Product.insertMany(sampleProducts);
         console.log(`Created ${createdProducts.length} products...`);
 
+        const line = (p, quantity) => ({ product: p._id, name: p.name, price: p.price, image: p.imageURL || p.image, quantity });
+
         // Create sample orders for analytics and testing
         const sampleOrders = [
             {
                 user: regularUsers[0]._id,
                 items: [
-                    { product: createdProducts[0]._id, quantity: 1 },
-                    { product: createdProducts[1]._id, quantity: 1 }
+                    line(createdProducts[0], 1),
+                    line(createdProducts[1], 1)
                 ],
                 totalAmount: createdProducts[0].price + createdProducts[1].price,
                 status: "delivered",
@@ -325,8 +327,8 @@ const importData = async () => {
             {
                 user: regularUsers[1]._id,
                 items: [
-                    { product: createdProducts[3]._id, quantity: 2 },
-                    { product: createdProducts[4]._id, quantity: 1 }
+                    line(createdProducts[3], 2),
+                    line(createdProducts[4], 1)
                 ],
                 totalAmount: createdProducts[3].price * 2 + createdProducts[4].price,
                 status: "shipped",
@@ -355,8 +357,8 @@ const importData = async () => {
             {
                 user: regularUsers[2]._id,
                 items: [
-                    { product: createdProducts[9]._id, quantity: 1 },
-                    { product: createdProducts[10]._id, quantity: 2 }
+                    line(createdProducts[9], 1),
+                    line(createdProducts[10], 2)
                 ],
                 totalAmount: createdProducts[9].price + createdProducts[10].price * 2,
                 status: "pending",

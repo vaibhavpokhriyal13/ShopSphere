@@ -8,7 +8,7 @@
   bottom: 28px;
   right: 28px;
   z-index: 80;
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 9999px;
@@ -18,8 +18,8 @@
   gap: 8px;
   font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   cursor: pointer;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
   transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) ease, background-color var(--dur-fast) ease;
@@ -80,7 +80,7 @@
 
 /* Header */
 .stitch-ai-header {
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   padding: 1rem 1.25rem;
   display: flex;
@@ -97,14 +97,14 @@
 .stitch-ai-header-title {
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .stitch-ai-header-badge {
   font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.005em;
   padding: 2px 6px;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.2);
@@ -158,16 +158,16 @@
   color: #18181b;
   text-align: left;
   cursor: pointer;
-  transition: all var(--dur-fast) ease;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, transform var(--dur-fast) ease, opacity var(--dur-fast) ease;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .stitch-ai-chip:hover {
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
-  border-color: #000000;
+  border-color: var(--ink);
   transform: translateX(2px);
 }
 
@@ -186,7 +186,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -211,7 +211,7 @@
 }
 
 .stitch-ai-msg-row.user .stitch-ai-bubble {
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   border-bottom-right-radius: 2px;
 }
@@ -261,7 +261,7 @@
 .stitch-ai-product-name {
   font-size: 12px;
   font-weight: 700;
-  color: #000000;
+  color: var(--ink);
   line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -272,12 +272,12 @@
 .stitch-ai-product-price {
   font-size: 11.5px;
   font-weight: 700;
-  color: #000000;
+  color: var(--ink);
   margin-top: 2px;
 }
 
 .stitch-ai-product-btn {
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   border: none;
   padding: 6px 11px;
@@ -317,7 +317,7 @@
 .stitch-ai-dot {
   width: 6px;
   height: 6px;
-  background: #8c8e8e;
+  background: var(--faint);
   border-radius: 50%;
   animation: stitchDotBounce 1.4s infinite ease-in-out both;
 }
@@ -354,7 +354,7 @@
 }
 
 .stitch-ai-input:focus {
-  border-color: #000000;
+  border-color: var(--ink);
   background: #ffffff;
 }
 
@@ -362,7 +362,7 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   border: none;
   display: flex;

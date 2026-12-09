@@ -1,35 +1,41 @@
 import React, { useState, useEffect } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 import { useCart } from "../../context/CartContext"
 import { useAuth } from "../../context/AuthContext"
-import { orderAPI, paymentAPI } from "../../services/api"
+import { orderAPI, paymentAPI, userAPI } from "../../services/api"
+import { computeTotals, getSavedPromo, savePromo, formatINR } from "../../utils/pricing"
 import "../../styles/checkout.css"
 
 const indianStates = [
-  "Andhra Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh", "Delhi", "Goa", "Gujarat",
-  "Haryana", "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala",
-  "Madhya Pradesh", "Maharashtra", "Odisha", "Punjab", "Rajasthan", "Tamil Nadu",
-  "Telangana", "Uttar Pradesh", "Uttarakhand", "West Bengal"
+  "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh",
+  "Chhattisgarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana",
+  "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep",
+  "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry",
+  "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand",
+  "West Bengal"
 ]
 
-const Checkout = () => {
-  const navigate = useNavigate()
-  const { cart, cartTotal, clearCart } = useCart()
-  const { user, isAuthenticated } = useAuth()
 
-  // Enforce authentication on checkout
-  useEffect(() => {
-    if (!isAuthenticated) {
-      navigate("/login?redirect=/checkout")
-    }
-  }, [isAuthenticated, navigate])
+const loadRazorpay = () =>
+  new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true)
+    const script = document.createElement("script")
+    script.src = "https://checkout.razorpay.com/v1/checkout.js"
+    script.onload = () => resolve(true)
+    script.onerror = () => resolve(false)
+    document.body.appendChild(script)
+  })
+
+const Checkout = () => {
+  const { cart, cartTotal, clearCart } = useCart()
+  const { user } = useAuth()
 
   const [formData, setFormData] = useState({
     firstName: user?.name ? user.name.split(" ")[0] : "",
-    lastName: user?.name ? user.name.split(" ")[1] || "" : "",
-    phone: "",
+    lastName: user?.name ? user.name.split(" ").slice(1).join(" ") : "",
+    phone: user?.phone || "",
     address: "",
-    city: "Bengaluru",
+    city: "",
     state: "Karnataka",
     zip: "",
     country: "India",
@@ -41,25 +47,90 @@ const Checkout = () => {
   const [isPaymentFailed, setIsPaymentFailed] = useState(false)
   const [failedReason, setFailedReason] = useState("")
   const [orderResult, setOrderResult] = useState(null)
+  // An order saved on the server but not yet paid. Retrying payment reuses it instead of creating duplicates.
+  const [pendingOrder, setPendingOrder] = useState(null)
   const [errorMsg, setErrorMsg] = useState("")
 
+  // Prefill from the default saved address, if there is one.
+  useEffect(() => {
+    let cancelled = false
+    userAPI.getAddresses()
+      .then((list) => {
+        if (cancelled || !Array.isArray(list) || list.length === 0) return
+        const addr = list.find((a) => a.isDefault) || list[0]
+        const [first, ...rest] = (addr.fullName || "").split(" ")
+        setFormData((prev) => ({
+          ...prev,
+          firstName: first || prev.firstName,
+          lastName: rest.join(" ") || prev.lastName,
+          phone: addr.phone || prev.phone,
+          address: [addr.street, addr.apartment].filter(Boolean).join(", "),
+          city: addr.city || prev.city,
+          state: addr.state || prev.state,
+          zip: addr.pinCode || prev.zip
+        }))
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.id || e.target.name]: e.target.value })
+    const key = e.target.id || e.target.name
+    let value = e.target.value
+    if (key === "phone") value = value.replace(/\D/g, "").slice(0, 10)
+    if (key === "zip") value = value.replace(/\D/g, "").slice(0, 6)
+    if (key === "paymentMethod" && pendingOrder && value === "COD") {
+      // Switching an unpaid online order to COD: release it so stock isn't held twice.
+      orderAPI.cancelOrder(pendingOrder._id).catch(() => {})
+      setPendingOrder(null)
+    }
+    setFormData({ ...formData, [key]: value })
   }
 
-  const subtotal = cartTotal > 0 ? cartTotal : 4999
-  const shippingCost = subtotal >= 999 ? 0 : 99
-  const gstTaxes = Number((subtotal * 0.18).toFixed(2))
-  const grandTotal = subtotal + shippingCost + gstTaxes
+  const [promoCode] = useState(getSavedPromo)
+  const totals = pendingOrder
+    ? { itemsPrice: pendingOrder.itemsPrice, discountPrice: pendingOrder.discountPrice || 0, promoCode: pendingOrder.promoCode, shippingPrice: pendingOrder.shippingPrice, taxPrice: pendingOrder.taxPrice, totalAmount: pendingOrder.totalAmount }
+    : computeTotals(cartTotal, promoCode)
+  const subtotal = totals.itemsPrice
+  const shippingCost = totals.shippingPrice
+  const gstTaxes = totals.taxPrice
+  const grandTotal = totals.totalAmount
+
+  const validate = () => {
+    if (!formData.firstName.trim()) return "Please enter your name."
+    if (!/^\d{10}$/.test(formData.phone)) return "Enter a valid 10-digit mobile number."
+    if (!formData.address.trim() || !formData.city.trim() || !formData.state) return "Please complete the shipping address."
+    if (!/^\d{6}$/.test(formData.zip)) return "PIN code must be 6 digits."
+    return ""
+  }
+
+  const finishSuccess = (order) => {
+    setOrderResult(order)
+    setPendingOrder(null)
+    setIsSubmitted(true)
+    setIsPaymentFailed(false)
+    clearCart()
+    savePromo(null)
+    setIsSubmitting(false)
+  }
+
+  const failPayment = (reason) => {
+    setFailedReason(reason)
+    setIsPaymentFailed(true)
+    setIsSubmitting(false)
+  }
 
   const handleSubmit = async (e) => {
     if (e && typeof e.preventDefault === "function") e.preventDefault()
-    if (!formData.phone || formData.phone.length < 10) {
-      setErrorMsg("Please enter a valid 10-digit mobile number for order delivery.")
+    const problem = validate()
+    if (problem) {
+      setErrorMsg(problem)
       return
     }
-    if (!formData.address || !formData.zip) {
-      setErrorMsg("Please complete all shipping address fields.")
+    if (cart.length === 0 && !pendingOrder) {
+      setErrorMsg("Your bag is empty.")
       return
     }
 
@@ -68,113 +139,79 @@ const Checkout = () => {
     setIsPaymentFailed(false)
 
     const isOnlinePayment = formData.paymentMethod === "UPI" || formData.paymentMethod === "CARD"
-
-    const orderPayload = {
-      items: cart.length > 0
-        ? cart.map((item) => ({ product: item.id || item._id, quantity: item.quantity }))
-        : [{ product: "1", quantity: 1 }],
-      totalAmount: grandTotal,
-      address: formData.address,
-      city: formData.city,
-      state: formData.state,
-      pin: formData.zip,
-      country: "India",
-      phone: formData.phone,
-      paymentMethod: formData.paymentMethod,
-      paymentStatus: "pending",
-      shippingDetails: {
-        name: `${formData.firstName} ${formData.lastName}`.trim() || user?.name || "Customer",
-        email: user?.email || "customer@example.com",
-        phone: formData.phone,
-        address: formData.address,
-        city: formData.city,
-        state: formData.state,
-        pin: formData.zip,
-        country: "India"
-      }
-    }
+    const customerName = `${formData.firstName} ${formData.lastName}`.trim()
 
     try {
-      // 1. Create order in MongoDB first (defaults to status: "pending")
-      const dbOrder = await orderAPI.create(orderPayload)
-      const createdOrderId = dbOrder._id || dbOrder.id
-
-      // 2. If Payment Mode is UPI or CARD, launch Razorpay Gateway Modal
-      if (isOnlinePayment) {
-        try {
-          const razorpayOrder = await paymentAPI.createOrder({ amount: grandTotal })
-
-          if (window.Razorpay) {
-            const options = {
-              key: "rzp_test_TVxlYIx7cDu4iE",
-              amount: razorpayOrder.amount || Math.round(grandTotal * 100),
-              currency: razorpayOrder.currency || "INR",
-              name: "ShopSphere India",
-              description: formData.paymentMethod === "UPI"
-                ? `UPI / GPay Payment for Order #${createdOrderId || "NEW"}`
-                : `Card / NetBanking Payment for Order #${createdOrderId || "NEW"}`,
-              image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=200&q=80",
-              order_id: razorpayOrder.id,
-              handler: async function (response) {
-                try {
-                  // Verify payment signature on backend
-                  await paymentAPI.verifyPayment({
-                    razorpay_order_id: response.razorpay_order_id,
-                    razorpay_payment_id: response.razorpay_payment_id,
-                    razorpay_signature: response.razorpay_signature,
-                    orderId: createdOrderId
-                  })
-                } catch (verifyErr) {
-                  console.warn("Backend signature verification note:", verifyErr.message)
-                }
-                setOrderResult({ ...dbOrder, paymentId: response.razorpay_payment_id, paymentStatus: "paid", status: "pending" })
-                setIsSubmitted(true)
-                clearCart()
-                setIsSubmitting(false)
-              },
-              prefill: {
-                name: `${formData.firstName} ${formData.lastName}`.trim() || user?.name || "Customer",
-                email: user?.email || "customer@example.com",
-                contact: formData.phone
-              },
-              theme: {
-                color: "#000000"
-              },
-              modal: {
-                ondismiss: function () {
-                  setIsSubmitting(false)
-                  setFailedReason("Payment was cancelled. You exited without completing the transaction.")
-                  setIsPaymentFailed(true)
-                }
-              }
-            }
-
-            const rzp1 = new window.Razorpay(options)
-            rzp1.on("payment.failed", function (failRes) {
-              setIsSubmitting(false)
-              setFailedReason(failRes.error?.description || "Transaction failed or was declined by bank.")
-              setIsPaymentFailed(true)
-            })
-            rzp1.open()
-            return
-          } else {
-            throw new Error("Razorpay SDK not loaded in browser.")
-          }
-        } catch (rzpErr) {
-          console.error("Razorpay order error:", rzpErr)
-          setErrorMsg(`Payment Gateway Error: ${rzpErr.message || "Failed to initialize Razorpay."}`)
-          setIsSubmitting(false)
-          return
-        }
+      // 1. Save the order (or reuse the unpaid one from a previous attempt).
+      let dbOrder = pendingOrder
+      if (!dbOrder) {
+        dbOrder = await orderAPI.create({
+          items: cart.map((item) => ({ product: item._id || item.id, quantity: item.quantity })),
+          address: formData.address,
+          city: formData.city,
+          state: formData.state,
+          pin: formData.zip,
+          phone: formData.phone,
+          paymentMethod: formData.paymentMethod,
+          promoCode: promoCode || undefined,
+          shippingDetails: { name: customerName }
+        })
       }
 
-      // 3. For Cash on Delivery (COD), complete directly
-      setOrderResult({ ...dbOrder, paymentStatus: "pending", status: "pending" })
-      setIsSubmitted(true)
-      clearCart()
+      // 2. Cash on Delivery is confirmed immediately.
+      if (!isOnlinePayment) {
+        finishSuccess(dbOrder)
+        return
+      }
+
+      setPendingOrder(dbOrder)
+
+      // 3. Online payment through Razorpay. The amount comes from the saved order on the server.
+      const sdkReady = await loadRazorpay()
+      if (!sdkReady) {
+        failPayment("The payment window couldn't load. Check your connection, or switch to Cash on Delivery.")
+        return
+      }
+      const rzpOrder = await paymentAPI.createOrder({ orderId: dbOrder._id })
+
+      const rzp = new window.Razorpay({
+        key: rzpOrder.keyId,
+        amount: rzpOrder.amount,
+        currency: rzpOrder.currency,
+        name: "ShopSphere",
+        description: `Order #${dbOrder._id.toString().slice(-8).toUpperCase()}`,
+        order_id: rzpOrder.id,
+        handler: async (response) => {
+          try {
+            const verified = await paymentAPI.verifyPayment({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              orderId: dbOrder._id
+            })
+            finishSuccess(verified.order || { ...dbOrder, paymentId: response.razorpay_payment_id, paymentStatus: "paid" })
+          } catch (verifyErr) {
+            failPayment(
+              `We couldn't confirm this payment (${verifyErr.message}). If money left your account, it will be matched to order #${dbOrder._id.toString().slice(-8).toUpperCase()} or refunded. Contact support with payment ID ${response.razorpay_payment_id}.`
+            )
+          }
+        },
+        prefill: {
+          name: customerName || user?.name || "",
+          email: user?.email || "",
+          contact: formData.phone
+        },
+        theme: { color: "#1f1d1a" },
+        modal: {
+          ondismiss: () => failPayment("You closed the payment window before finishing. Nothing was charged.")
+        }
+      })
+      rzp.on("payment.failed", (failRes) => {
+        failPayment(failRes.error?.description || "The payment was declined. Try again or use another method.")
+      })
+      rzp.open()
     } catch (err) {
-      setErrorMsg(err.message || "Could not complete order. Please try again.")
-    } finally {
+      setErrorMsg(err.message || "Could not complete your order. Please try again.")
       setIsSubmitting(false)
     }
   }
@@ -183,14 +220,14 @@ const Checkout = () => {
   if (isPaymentFailed) {
     return (
       <main className="stitch-checkout-container stitch-page-enter">
-        <div className="stitch-success-card" style={{ borderTop: "4px solid #ef4444" }}>
+        <div className="stitch-success-card" style={{ borderTop: "4px solid var(--danger)" }}>
           <div
             style={{
               width: "72px",
               height: "72px",
               borderRadius: "50%",
-              background: "#fee2e2",
-              color: "#dc2626",
+              background: "var(--danger-soft)",
+              color: "var(--danger)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -202,19 +239,19 @@ const Checkout = () => {
             </span>
           </div>
 
-          <h2 style={{ fontSize: "32px", fontWeight: 700, marginBottom: "0.75rem", letterSpacing: "-0.03em", color: "#111827" }}>
+          <h2 style={{ fontSize: "32px", fontWeight: 700, marginBottom: "0.75rem", letterSpacing: "-0.03em", color: "var(--ink)" }}>
             Payment Incomplete or Cancelled
           </h2>
 
-          <p style={{ fontSize: "15px", color: "#5d5f5f", marginBottom: "1.75rem", lineHeight: 1.6, maxWidth: "520px", marginLeft: "auto", marginRight: "auto" }}>
+          <p style={{ fontSize: "15px", color: "var(--muted)", marginBottom: "1.75rem", lineHeight: 1.6, maxWidth: "520px", marginLeft: "auto", marginRight: "auto" }}>
             {failedReason || "Your payment process was interrupted or cancelled. Don't worry, your bag items are safely preserved and no funds were deducted."}
           </p>
 
           {/* Transaction Summary Box */}
           <div
             style={{
-              background: "#f9fafb",
-              border: "1px solid #e5e7eb",
+              background: "var(--surface)",
+              border: "1px solid var(--line)",
               borderRadius: "0.75rem",
               padding: "1.25rem 1.5rem",
               marginBottom: "2rem",
@@ -224,14 +261,14 @@ const Checkout = () => {
               marginRight: "auto"
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.5rem", fontSize: "14px", color: "#4b5563" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.5rem", fontSize: "14px", color: "var(--muted)" }}>
               <span>Total Payable Amount:</span>
-              <strong style={{ color: "#000000", fontSize: "15px" }}>₹{grandTotal.toLocaleString("en-IN")}</strong>
+              <strong style={{ fontSize: "15px" }}>{formatINR(grandTotal)}</strong>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "14px", color: "#4b5563" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "14px", color: "var(--muted)" }}>
               <span>Selected Method:</span>
-              <span style={{ fontWeight: 600, color: "#111827" }}>
-                {formData.paymentMethod === "UPI" ? "UPI (GPay / PhonePe / Paytm)" : formData.paymentMethod === "CARD" ? "Card / Net Banking" : "Online Payment"}
+              <span style={{ fontWeight: 600, color: "var(--ink)" }}>
+                {formData.paymentMethod === "UPI" ? "UPI (GPay / PhonePe / Paytm)" : formData.paymentMethod === "CARD" ? "Card / Net Banking" : "Online payment"}
               </span>
             </div>
           </div>
@@ -252,12 +289,12 @@ const Checkout = () => {
                 justifyContent: "center",
                 gap: "8px",
                 cursor: "pointer",
-                background: "#000000",
+                background: "var(--ink)",
                 color: "#ffffff"
               }}
             >
               <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>refresh</span>
-              <span>Retry Payment</span>
+              <span>Retry payment</span>
             </button>
 
             <Link
@@ -275,13 +312,17 @@ const Checkout = () => {
               }}
             >
               <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>storefront</span>
-              <span>Continue Shopping</span>
+              <span>Continue shopping</span>
             </Link>
           </div>
 
           <div style={{ marginTop: "1.5rem" }}>
             <button
               onClick={() => {
+                if (pendingOrder) {
+                  orderAPI.cancelOrder(pendingOrder._id).catch(() => {})
+                  setPendingOrder(null)
+                }
                 setIsPaymentFailed(false)
                 setFormData((prev) => ({ ...prev, paymentMethod: "COD" }))
                 setErrorMsg("")
@@ -289,7 +330,7 @@ const Checkout = () => {
               style={{
                 background: "transparent",
                 border: "none",
-                color: "#4b5563",
+                color: "var(--muted)",
                 fontSize: "13px",
                 fontWeight: 600,
                 textDecoration: "underline",
@@ -313,27 +354,42 @@ const Checkout = () => {
             check_circle
           </span>
           <h2 style={{ fontSize: "36px", fontWeight: 700, marginBottom: "0.75rem", letterSpacing: "-0.03em" }}>
-            Order Placed Successfully!
+            Order placed
           </h2>
-          <p style={{ fontSize: "16px", color: "#5d5f5f", marginBottom: "1.5rem" }}>
-            Thank you, <strong>{formData.firstName || user?.name || "Customer"}</strong>. Your order <strong>#{orderResult?._id || "SS-849201"}</strong> has been confirmed.
-            <span style={{ display: "block", marginTop: "8px", fontSize: "14px", color: "#000000", fontWeight: 600 }}>
-              Payment Method: {formData.paymentMethod === "UPI" ? "UPI (Google Pay / PhonePe / Paytm)" : formData.paymentMethod === "CARD" ? "Card / Net Banking" : "Cash on Delivery"} • Status: <span style={{ color: "#ca8a04", textTransform: "uppercase" }}>Pending Fulfillment</span>
+          <p style={{ fontSize: "16px", color: "var(--muted)", marginBottom: "1.5rem" }}>
+            Thank you, <strong>{formData.firstName || user?.name || "Customer"}</strong>. Your order <strong>#{orderResult?._id ? orderResult._id.toString().slice(-8).toUpperCase() : ""}</strong> has been confirmed.
+            <span style={{ display: "block", marginTop: "8px", fontSize: "14px", color: "var(--ink)", fontWeight: 600 }}>
+              Payment Method: {formData.paymentMethod === "UPI" ? "UPI (Google Pay / PhonePe / Paytm)" : formData.paymentMethod === "CARD" ? "Card / Net Banking" : "Cash on Delivery"} • {orderResult?.paymentStatus === "paid" ? "Paid" : "Pay on delivery"} • Total {formatINR(orderResult?.totalAmount)}
             </span>
             {orderResult?.paymentId && (
-              <span style={{ display: "block", marginTop: "4px", fontSize: "13px", color: "#16a34a" }}>
+              <span style={{ display: "block", marginTop: "4px", fontSize: "13px", color: "var(--success)" }}>
                 Payment Ref ID: {orderResult.paymentId}
               </span>
             )}
           </p>
           <div style={{ display: "flex", justifyContent: "center", gap: "1rem", flexWrap: "wrap" }}>
-            <Link to="/profile" className="stitch-complete-btn" style={{ maxWidth: "240px", display: "inline-block", textAlign: "center", textDecoration: "none" }}>
-              Track in My Orders →
+            <Link to="/orders" className="stitch-complete-btn" style={{ maxWidth: "240px", display: "inline-block", textAlign: "center", textDecoration: "none" }}>
+              View my orders
             </Link>
             <Link to="/shop" className="stitch-filter-pill" style={{ textDecoration: "none", padding: "0.9rem 1.5rem" }}>
-              Continue Shopping
+              Continue shopping
             </Link>
           </div>
+        </div>
+      </main>
+    )
+  }
+
+  if (cart.length === 0 && !pendingOrder) {
+    return (
+      <main className="stitch-checkout-container stitch-page-enter">
+        <div className="stitch-empty-cart">
+          <span className="material-symbols-outlined stitch-empty-icon">shopping_bag</span>
+          <h2 className="stitch-empty-title">Your bag is empty</h2>
+          <p className="stitch-empty-desc">Add something to your bag before checking out.</p>
+          <Link to="/shop" className="stitch-complete-btn" style={{ maxWidth: "240px", display: "inline-block", textAlign: "center", textDecoration: "none" }}>
+            Browse the shop
+          </Link>
         </div>
       </main>
     )
@@ -345,7 +401,7 @@ const Checkout = () => {
         {/* Left Column: Shipping & Payment */}
         <div>
           {errorMsg && (
-            <div style={{ background: "#fee2e2", color: "#dc2626", padding: "1rem", borderRadius: "8px", marginBottom: "2rem" }}>
+            <div style={{ background: "var(--danger-soft)", color: "var(--danger)", padding: "1rem", borderRadius: "8px", marginBottom: "2rem" }}>
               {errorMsg}
             </div>
           )}
@@ -365,7 +421,7 @@ const Checkout = () => {
                     value={formData.firstName}
                     onChange={handleChange}
                   />
-                  <label htmlFor="firstName">First Name</label>
+                  <label htmlFor="firstName">First name</label>
                 </div>
 
                 {/* Last Name */}
@@ -378,7 +434,7 @@ const Checkout = () => {
                     value={formData.lastName}
                     onChange={handleChange}
                   />
-                  <label htmlFor="lastName">Last Name</label>
+                  <label htmlFor="lastName">Last name</label>
                 </div>
 
                 {/* 10-Digit Mobile Number */}
@@ -435,7 +491,7 @@ const Checkout = () => {
                       padding: "24px 24px 8px 24px",
                       border: "1px solid transparent",
                       fontSize: "15px",
-                      color: "#000",
+                      color: "var(--ink)",
                       outline: "none"
                     }}
                   >
@@ -445,7 +501,7 @@ const Checkout = () => {
                       </option>
                     ))}
                   </select>
-                  <label htmlFor="state" style={{ top: "10px", fontSize: "10px", textTransform: "uppercase", fontWeight: 700 }}>
+                  <label htmlFor="state" style={{ top: "10px", fontSize: "10px", fontWeight: 700 }}>
                     State
                   </label>
                 </div>
@@ -473,7 +529,7 @@ const Checkout = () => {
                     value="India"
                     style={{ opacity: 0.7 }}
                   />
-                  <label htmlFor="country" style={{ top: "10px", fontSize: "10px", textTransform: "uppercase", fontWeight: 700 }}>
+                  <label htmlFor="country" style={{ top: "10px", fontSize: "10px", fontWeight: 700 }}>
                     Country
                   </label>
                 </div>
@@ -482,7 +538,7 @@ const Checkout = () => {
 
             {/* Payment Method Section */}
             <section className="stitch-checkout-section">
-              <h2 className="stitch-checkout-section-title">Payment Method</h2>
+              <h2 className="stitch-checkout-section-title">Payment method</h2>
               <div className="stitch-payment-options">
                 {/* 1. UPI / GPAY OPTION */}
                 <label className={`stitch-payment-option ${formData.paymentMethod === "UPI" ? "selected" : ""}`}>
@@ -497,12 +553,12 @@ const Checkout = () => {
                     />
                     <div>
                       <span className="stitch-payment-name">UPI / QR (Google Pay, PhonePe, Paytm, BHIM)</span>
-                      <div style={{ fontSize: "13px", color: "#16a34a", marginTop: "2px", fontWeight: 600 }}>
+                      <div style={{ fontSize: "13px", color: "var(--success)", marginTop: "2px", fontWeight: 600 }}>
                         ⚡ Instant UPI payment via Razorpay secure gateway
                       </div>
                     </div>
                   </div>
-                  <span className="material-symbols-outlined" style={{ fontSize: "24px", color: "#000" }}>
+                  <span className="material-symbols-outlined" style={{ fontSize: "24px", color: "var(--ink)" }}>
                     qr_code_2
                   </span>
                 </label>
@@ -520,12 +576,12 @@ const Checkout = () => {
                     />
                     <div>
                       <span className="stitch-payment-name">Debit / Credit Cards &amp; Net Banking</span>
-                      <div style={{ fontSize: "13px", color: "#5d5f5f", marginTop: "2px" }}>
+                      <div style={{ fontSize: "13px", color: "var(--muted)", marginTop: "2px" }}>
                         Visa, MasterCard, RuPay &amp; 50+ Indian banks via Razorpay
                       </div>
                     </div>
                   </div>
-                  <span className="material-symbols-outlined" style={{ fontSize: "24px", color: "#000" }}>
+                  <span className="material-symbols-outlined" style={{ fontSize: "24px", color: "var(--ink)" }}>
                     credit_card
                   </span>
                 </label>
@@ -543,7 +599,7 @@ const Checkout = () => {
                     />
                     <div>
                       <span className="stitch-payment-name">Cash / QR on Delivery (COD)</span>
-                      <div style={{ fontSize: "13px", color: "#5d5f5f", marginTop: "2px" }}>
+                      <div style={{ fontSize: "13px", color: "var(--muted)", marginTop: "2px" }}>
                         Pay via cash or UPI QR at your doorstep upon delivery
                       </div>
                     </div>
@@ -560,7 +616,7 @@ const Checkout = () => {
         {/* Right Column: Order Summary */}
         <div>
           <div className="stitch-checkout-summary-box">
-            <h3 className="stitch-summary-heading">Order Summary</h3>
+            <h3 className="stitch-summary-heading">Order summary</h3>
 
             {/* Mini Cart Items */}
             <div className="stitch-mini-cart-list">
@@ -579,45 +635,37 @@ const Checkout = () => {
                     </div>
                   </div>
                 ))
-              ) : (
-                <div className="stitch-mini-cart-item">
-                  <div className="stitch-mini-cart-thumb">
-                    <img
-                      src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80"
-                      alt="Product item"
-                    />
-                  </div>
-                  <div className="stitch-mini-cart-info">
-                    <div className="stitch-mini-cart-name">Sample Item</div>
-                    <div className="stitch-mini-cart-qty">Qty: 1</div>
-                  </div>
-                  <div className="stitch-mini-cart-price">₹4,999</div>
-                </div>
-              )}
+              ) : null}
             </div>
 
             {/* Totals */}
             <div className="stitch-checkout-totals">
               <div className="stitch-checkout-total-row">
-                <span>Items Subtotal</span>
-                <span style={{ fontWeight: 600, color: "#000000" }}>₹{subtotal.toLocaleString("en-IN")}</span>
+                <span>Items subtotal</span>
+                <span style={{ fontWeight: 600 }}>{formatINR(subtotal)}</span>
               </div>
+              {totals.discountPrice > 0 && (
+                <div className="stitch-checkout-total-row">
+                  <span>Promo {totals.promoCode}</span>
+                  <span>-{formatINR(totals.discountPrice)}</span>
+                </div>
+              )}
               <div className="stitch-checkout-total-row">
-                <span>Pan-India Delivery</span>
-                <span style={{ color: shippingCost === 0 ? "#16a34a" : "#000", fontWeight: 600 }}>
-                  {shippingCost === 0 ? "FREE" : "₹99"}
+                <span>Delivery</span>
+                <span style={{ color: shippingCost === 0 ? "var(--success)" : "var(--ink)", fontWeight: 600 }}>
+                  {shippingCost === 0 ? "Free" : formatINR(shippingCost)}
                 </span>
               </div>
               <div className="stitch-checkout-total-row">
                 <span>GST (18%)</span>
-                <span>₹{gstTaxes.toLocaleString("en-IN")}</span>
+                <span>{formatINR(gstTaxes)}</span>
               </div>
             </div>
 
             {/* Grand Total */}
             <div className="stitch-checkout-grand-total">
-              <span>Total Payable</span>
-              <span>₹{grandTotal.toLocaleString("en-IN")}</span>
+              <span>Total payable</span>
+              <span>{formatINR(grandTotal)}</span>
             </div>
 
             {/* Complete Purchase Button */}
@@ -627,11 +675,11 @@ const Checkout = () => {
               onClick={handleSubmit}
               className="stitch-complete-btn"
             >
-              {isSubmitting ? "PROCESSING..." : `PAY ₹${grandTotal.toLocaleString("en-IN")} NOW`}
+              {isSubmitting ? "Processing…" : formData.paymentMethod === "COD" ? `Place order · ${formatINR(grandTotal)}` : `Pay ${formatINR(grandTotal)}`}
             </button>
 
-            <div style={{ textAlign: "center", fontSize: "11px", color: "#5d5f5f", marginTop: "0.75rem" }}>
-              🔒 256-Bit Razorpay SSL Encryption • 7-Day Doorstep Returns
+            <div style={{ textAlign: "center", fontSize: "11px", color: "var(--muted)", marginTop: "0.75rem" }}>
+              Payments are processed by Razorpay. 7-day returns on unused items.
             </div>
           </div>
         </div>

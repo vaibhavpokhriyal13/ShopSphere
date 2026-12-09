@@ -239,8 +239,8 @@ export const mockProducts = [
     rating: 4.6,
     reviewsCount: 74,
     countInStock: 14,
-    imageURL: "https://images.unsplash.com/photo-1580481077197-0f8188e7d23d?auto=format&fit=crop&w=800&q=80",
-    image: "https://images.unsplash.com/photo-1580481077197-0f8188e7d23d?auto=format&fit=crop&w=800&q=80",
+    imageURL: "https://images.unsplash.com/photo-1580480055273-228ff5388ef8?auto=format&fit=crop&w=800&q=80",
+    image: "https://images.unsplash.com/photo-1580480055273-228ff5388ef8?auto=format&fit=crop&w=800&q=80",
     description: "Engineered for 8+ hour work sessions with breathable Korean mesh, dynamic self-adjusting lumbar support, tilt-lock recline, and smooth multi-surface wheels.",
     inStock: true,
     isTrending: false,
@@ -258,8 +258,8 @@ export const mockProducts = [
     rating: 4.9,
     reviewsCount: 92,
     countInStock: 22,
-    imageURL: "https://images.unsplash.com/photo-1584990347449-39958eb75eb7?auto=format&fit=crop&w=800&q=80",
-    image: "https://images.unsplash.com/photo-1584990347449-39958eb75eb7?auto=format&fit=crop&w=800&q=80",
+    imageURL: "https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?auto=format&fit=crop&w=800&q=80",
+    image: "https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?auto=format&fit=crop&w=800&q=80",
     description: "Heavyweight enameled cast iron delivers superior heat distribution and locking steam lid, ideal for artisan sourdough baking, slow braises, and stews.",
     inStock: true,
     isTrending: false,
@@ -362,13 +362,7 @@ export const mockProducts = [
   }
 ];
 
-export const mockCategories = [
-  { id: "all", name: "All Categories" },
-  { id: "electronics", name: "Audio & Tech" },
-  { id: "accessories", name: "Bags & Carry" },
-  { id: "fashion", name: "Fashion & Wear" },
-  { id: "home", name: "Living & Kitchen" },
-  { id: "travel", name: "Luggage & Travel" },
-  { id: "fitness", name: "Fitness & Gear" }
-];
+import { CATEGORIES } from "./categories"
+
+export const mockCategories = [{ id: "all", name: "All Categories" }, ...CATEGORIES.map(({ id, name }) => ({ id, name }))];
 

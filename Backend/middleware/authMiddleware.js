@@ -1,51 +1,49 @@
 const jwt = require("jsonwebtoken");
 const User = require("../model/User");
 
-// protect routes
+const extractToken = (req) => {
+    const header = req.headers.authorization || "";
+    if (!header.startsWith("Bearer ")) return null;
+    const token = header.slice(7).trim();
+    return token || null;
+};
+
+const resolveUser = async (token) => {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    if (!decoded || !decoded.id) return null;
+    return User.findById(decoded.id).select("-password -otp -otpExpires");
+};
+
+// Requires a valid JWT that belongs to an existing user.
 const protect = async (req, res, next) => {
-    let token;
-
-    if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")) {
-        try {
-            token = req.headers.authorization.split(" ")[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            
-            if (decoded && decoded.id) {
-                req.user = await User.findById(decoded.id).select("-password");
-            }
-            if (!req.user && decoded && decoded.email) {
-                req.user = await User.findOne({ email: decoded.email }).select("-password");
-            }
-            if (!req.user) {
-                // Graceful fallback to the first active user (e.g. admin or seeded user)
-                const fallbackUser = await User.findOne().select("-password");
-                if (fallbackUser) {
-                    req.user = fallbackUser;
-                    return next();
-                }
-                return res.status(401).json({ message: "Not authorized, user not found" });
-            }
-            return next();
-        } catch (error) {
-            console.error("JWT Auth Middleware Note:", error.message);
-            // If token failed but DB has user, fallback to allow checkout
-            const fallbackUser = await User.findOne().select("-password");
-            if (fallbackUser) {
-                req.user = fallbackUser;
-                return next();
-            }
-            return res.status(401).json({ message: "Not authorized, token failed" });
-        }
-    }
-
+    const token = extractToken(req);
     if (!token) {
-        const fallbackUser = await User.findOne().select("-password");
-        if (fallbackUser) {
-            req.user = fallbackUser;
-            return next();
-        }
         return res.status(401).json({ message: "Not authorized, no token" });
+    }
+    try {
+        const user = await resolveUser(token);
+        if (!user) {
+            return res.status(401).json({ message: "Not authorized, user not found" });
+        }
+        req.user = user;
+        return next();
+    } catch (error) {
+        return res.status(401).json({ message: "Not authorized, token invalid or expired" });
     }
 };
 
-module.exports = { protect };
+// Attaches req.user when a valid token is present, but never blocks the request.
+const optionalAuth = async (req, res, next) => {
+    const token = extractToken(req);
+    req.user = null;
+    if (token) {
+        try {
+            req.user = await resolveUser(token);
+        } catch (error) {
+            req.user = null;
+        }
+    }
+    next();
+};
+
+module.exports = { protect, optionalAuth };

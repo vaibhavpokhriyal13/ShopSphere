@@ -1,32 +1,42 @@
 const nodemailer = require("nodemailer");
 
-const sendEmail = async (to, subject, text, html) => {
-    try {
-        if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-            console.log(`[Email Service - Simulated]\nTo: ${to}\nSubject: ${subject}\nText: ${text}`);
-            return { success: true, simulated: true };
-        }
-
-        const transporter = nodemailer.createTransport({
+let transporter = null;
+const getTransporter = () => {
+    if (!transporter) {
+        transporter = nodemailer.createTransport({
             service: "gmail",
             auth: {
                 user: process.env.EMAIL_USER,
                 pass: process.env.EMAIL_PASS
             }
         });
+    }
+    return transporter;
+};
 
-        const info = await transporter.sendMail({
+const sendEmail = async (to, subject, text, html, options = {}) => {
+    try {
+        if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+            // Log the subject only; bodies can contain one-time codes.
+            console.log(`[Email simulated] to=${to} subject="${subject}"`);
+            if (process.env.NODE_ENV !== "production") {
+                console.log(text);
+            }
+            return { success: true, simulated: true };
+        }
+
+        const info = await getTransporter().sendMail({
             from: `"ShopSphere" <${process.env.EMAIL_USER}>`,
             to,
             subject,
             text,
-            html: html || undefined
+            html: html || undefined,
+            replyTo: options.replyTo
         });
 
-        console.log(`[Email Sent] Message ID: ${info.messageId} to ${to}`);
         return { success: true, messageId: info.messageId };
     } catch (error) {
-        console.error("Nodemailer error sending email:", error.message || error);
+        console.error("Email send failed:", error.message || error);
         return { success: false, error: error.message };
     }
 };

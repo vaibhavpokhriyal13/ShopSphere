@@ -32,7 +32,7 @@ const Wishlist = () => {
         </nav>
 
         <div className="stitch-catalog-eyebrow">
-          SAVED ESSENTIALS
+          Saved essentials
         </div>
 
         <h1 className="stitch-hero-title">
@@ -47,17 +47,17 @@ const Wishlist = () => {
       {/* Action Bar */}
       {wishlist.length > 0 && (
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2rem", borderBottom: "1px solid rgba(0,0,0,0.07)", paddingBottom: "1rem" }}>
-          <span style={{ fontSize: "13px", color: "#5d5f5f", fontWeight: 600 }}>
-            {wishlist.length} {wishlist.length === 1 ? "Item Saved" : "Items Saved"}
+          <span style={{ fontSize: "13px", color: "var(--muted)", fontWeight: 600 }}>
+            {wishlist.length} {wishlist.length === 1 ? "Item saved" : "Items saved"}
           </span>
 
           <div style={{ display: "flex", gap: "8px" }}>
             <button
               onClick={clearWishlist}
               className="stitch-filter-pill"
-              style={{ color: "#8c8e8e" }}
+              style={{ color: "var(--faint)" }}
             >
-              Clear All
+              Clear all
             </button>
             <button
               onClick={handleAddAllToCart}
@@ -80,7 +80,7 @@ const Wishlist = () => {
             Save products you love while browsing, and find them easily here whenever you are ready to shop.
           </p>
           <Link to="/shop" className="stitch-checkout-btn" style={{ maxWidth: "200px", textDecoration: "none" }}>
-            Explore Catalog
+            Explore catalog
           </Link>
         </div>
       ) : (

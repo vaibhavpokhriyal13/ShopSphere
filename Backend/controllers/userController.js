@@ -1,6 +1,7 @@
 const User = require("../model/User");
 const Product = require("../model/Product");
 const bcrypt = require("bcryptjs");
+const { isValidId } = require("../utils/helpers");
 
 // @desc    Get user profile with addresses, payment preferences, etc.
 // @route   GET /api/users/profile
@@ -9,8 +10,8 @@ const getUserProfile = async (req, res) => {
     try {
         const user = await User.findById(req.user._id)
             .select("-password -otp -otpExpires")
-            .populate("wishlist", "name price originalPrice imageURL image category rating inStock")
-            .populate("recentlyViewed", "name price originalPrice imageURL image category rating inStock");
+            .populate("wishlist", "name price originalPrice imageURL category rating countInStock status")
+            .populate("recentlyViewed", "name price originalPrice imageURL category rating countInStock status");
 
         if (!user) {
             return res.status(404).json({ message: "User not found" });
@@ -34,8 +35,8 @@ const updateUserProfile = async (req, res) => {
             return res.status(404).json({ message: "User not found" });
         }
 
-        if (req.body.name) user.name = req.body.name.trim();
-        if (req.body.phone !== undefined) user.phone = req.body.phone.trim();
+        if (req.body.name && String(req.body.name).trim()) user.name = String(req.body.name).trim();
+        if (req.body.phone !== undefined) user.phone = String(req.body.phone).trim();
 
         await user.save();
 
@@ -133,14 +134,14 @@ const addAddress = async (req, res) => {
         }
 
         const newAddress = {
-            fullName: fullName.trim(),
-            phone: phone.trim(),
-            street: street.trim(),
-            apartment: apartment ? apartment.trim() : "",
-            city: city.trim(),
-            state: state.trim(),
-            pinCode: pinCode.trim(),
-            country: country ? country.trim() : "India",
+            fullName: String(fullName).trim(),
+            phone: String(phone).trim(),
+            street: String(street).trim(),
+            apartment: apartment ? String(apartment).trim() : "",
+            city: String(city).trim(),
+            state: String(state).trim(),
+            pinCode: String(pinCode).trim(),
+            country: country ? String(country).trim() : "India",
             isDefault: shouldBeDefault
         };
 
@@ -186,14 +187,14 @@ const updateAddress = async (req, res) => {
             if (another) another.isDefault = true;
         }
 
-        if (fullName) address.fullName = fullName.trim();
-        if (phone) address.phone = phone.trim();
-        if (street) address.street = street.trim();
-        if (apartment !== undefined) address.apartment = apartment.trim();
-        if (city) address.city = city.trim();
-        if (state) address.state = state.trim();
-        if (pinCode) address.pinCode = pinCode.trim();
-        if (country) address.country = country.trim();
+        if (fullName) address.fullName = String(fullName).trim();
+        if (phone) address.phone = String(phone).trim();
+        if (street) address.street = String(street).trim();
+        if (apartment !== undefined) address.apartment = String(apartment || "").trim();
+        if (city) address.city = String(city).trim();
+        if (state) address.state = String(state).trim();
+        if (pinCode) address.pinCode = String(pinCode).trim();
+        if (country) address.country = String(country).trim();
 
         await user.save();
 
@@ -318,7 +319,7 @@ const updatePaymentPreferences = async (req, res) => {
             user.paymentPreferences.preferredMethod = preferredMethod;
         }
         if (upiId !== undefined) {
-            user.paymentPreferences.upiId = upiId.trim();
+            user.paymentPreferences.upiId = String(upiId).trim();
         }
 
         await user.save();
@@ -341,7 +342,7 @@ const updatePaymentPreferences = async (req, res) => {
 const getWishlist = async (req, res) => {
     try {
         const user = await User.findById(req.user._id)
-            .populate("wishlist", "name subtitle price originalPrice imageURL image category rating inStock features");
+            .populate("wishlist", "name subtitle price originalPrice imageURL category rating countInStock status features");
         if (!user) {
             return res.status(404).json({ message: "User not found" });
         }
@@ -358,8 +359,8 @@ const getWishlist = async (req, res) => {
 const toggleWishlist = async (req, res) => {
     try {
         const { productId } = req.body || {};
-        if (!productId) {
-            return res.status(400).json({ message: "Product ID is required" });
+        if (!isValidId(productId)) {
+            return res.status(400).json({ message: "A valid product ID is required" });
         }
 
         const user = await User.findById(req.user._id);
@@ -400,7 +401,7 @@ const toggleWishlist = async (req, res) => {
 const getRecentlyViewed = async (req, res) => {
     try {
         const user = await User.findById(req.user._id)
-            .populate("recentlyViewed", "name subtitle price originalPrice imageURL image category rating inStock");
+            .populate("recentlyViewed", "name subtitle price originalPrice imageURL category rating countInStock status");
         if (!user) {
             return res.status(404).json({ message: "User not found" });
         }
@@ -417,8 +418,8 @@ const getRecentlyViewed = async (req, res) => {
 const addRecentlyViewed = async (req, res) => {
     try {
         const { productId } = req.body || {};
-        if (!productId) {
-            return res.status(400).json({ message: "Product ID is required" });
+        if (!isValidId(productId)) {
+            return res.status(400).json({ message: "A valid product ID is required" });
         }
 
         const user = await User.findById(req.user._id);

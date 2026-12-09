@@ -17,6 +17,7 @@ const Orders = () => {
   const [activeTab, setActiveTab] = useState("all") // 'all' | 'active' | 'delivered' | 'cancelled'
   const [selectedOrder, setSelectedOrder] = useState(null)
   const [cancellingId, setCancellingId] = useState(null)
+  const [loadError, setLoadError] = useState("")
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -26,11 +27,12 @@ const Orders = () => {
 
   const fetchOrders = async () => {
     setLoading(true)
+    setLoadError("")
     try {
       const data = await orderAPI.getMyOrders()
       setOrders(Array.isArray(data) ? data : [])
     } catch (err) {
-      console.error("Error fetching orders:", err)
+      setLoadError(err.message || "Couldn’t load your orders.")
     } finally {
       setLoading(false)
     }
@@ -46,14 +48,14 @@ const Orders = () => {
     if (!window.confirm("Are you sure you want to cancel this order?")) return
     setCancellingId(orderId)
     try {
-      await orderAPI.cancelOrder(orderId)
-      showToast(null, "Order cancelled successfully")
+      const res = await orderAPI.cancelOrder(orderId)
+      showToast("Order cancelled", res?.order?.paymentStatus === "refunded" ? "Your refund has been started." : "")
       fetchOrders()
       if (selectedOrder && selectedOrder._id === orderId) {
-        setSelectedOrder(prev => ({ ...prev, status: "cancelled" }))
+        setSelectedOrder(prev => ({ ...prev, status: "cancelled", paymentStatus: res?.order?.paymentStatus || prev.paymentStatus }))
       }
     } catch (err) {
-      alert(err.message || "Failed to cancel order")
+      showToast("Couldn’t cancel order", err.message || "Please try again.")
     } finally {
       setCancellingId(null)
     }
@@ -65,12 +67,12 @@ const Orders = () => {
       addToCart({
         _id: item.product?._id || item.product || item._id,
         id: item.product?._id || item.product || item._id,
-        name: item.name || item.product?.name || "Reordered Item",
+        name: item.name || item.product?.name || "Reordered item",
         price: item.price || item.product?.price || 0,
-        imageURL: item.product?.imageURL || item.product?.image || "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80"
+        imageURL: item.product?.imageURL || item.image || ""
       }, item.quantity || 1)
     })
-    showToast(null, "Items added to your bag")
+    showToast("Added to your bag", `${order.items.length} ${order.items.length === 1 ? "item" : "items"}`)
     navigate("/cart")
   }
 
@@ -86,11 +88,11 @@ const Orders = () => {
     let bg = "#f4f4f5", color = "#18181b", label = "Pending"
 
     if (s === "delivered") {
-      bg = "#ecfdf5"; color = "#047857"; label = "Delivered"
+      bg = "var(--success-soft)"; color = "var(--success)"; label = "Delivered"
     } else if (s === "processing" || s === "shipped") {
-      bg = "#eff6ff"; color = "#1d4ed8"; label = s === "shipped" ? "In Transit" : "Processing"
+      bg = "var(--accent-soft)"; color = "#1d4ed8"; label = s === "shipped" ? "In Transit" : "Processing"
     } else if (s === "cancelled") {
-      bg = "#fef2f2"; color = "#b91c1c"; label = "Cancelled"
+      bg = "var(--danger-soft)"; color = "var(--danger)"; label = "Cancelled"
     }
 
     return (
@@ -100,8 +102,7 @@ const Orders = () => {
           color: color,
           fontSize: "11px",
           fontWeight: 700,
-          letterSpacing: "0.06em",
-          textTransform: "uppercase",
+          letterSpacing: "0.005em",
           padding: "4px 10px",
           borderRadius: "9999px",
           display: "inline-flex",
@@ -128,11 +129,11 @@ const Orders = () => {
         </nav>
 
         <div className="stitch-catalog-eyebrow">
-          PURCHASE HISTORY
+          Purchase history
         </div>
 
         <h1 className="stitch-hero-title">
-          My Orders
+          My orders
         </h1>
 
         <p className="stitch-hero-desc">
@@ -143,8 +144,8 @@ const Orders = () => {
       {/* Filter Tabs */}
       <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "2rem", borderBottom: "1px solid rgba(0,0,0,0.07)", paddingBottom: "1rem" }}>
         {[
-          { id: "all", label: `All Orders (${orders.length})` },
-          { id: "active", label: "Active & In Transit" },
+          { id: "all", label: `All orders (${orders.length})` },
+          { id: "active", label: "Active and in transit" },
           { id: "delivered", label: "Delivered" },
           { id: "cancelled", label: "Cancelled" }
         ].map(tab => (
@@ -153,9 +154,9 @@ const Orders = () => {
             onClick={() => setActiveTab(tab.id)}
             className="stitch-filter-pill"
             style={{
-              background: activeTab === tab.id ? "#000000" : "#ffffff",
-              color: activeTab === tab.id ? "#ffffff" : "#000000",
-              borderColor: activeTab === tab.id ? "#000000" : "rgba(0,0,0,0.12)"
+              background: activeTab === tab.id ? "var(--ink)" : "#ffffff",
+              color: activeTab === tab.id ? "#ffffff" : "var(--ink)",
+              borderColor: activeTab === tab.id ? "var(--ink)" : "rgba(0,0,0,0.12)"
             }}
           >
             {tab.label}
@@ -165,11 +166,20 @@ const Orders = () => {
 
       {/* Orders List */}
       {loading ? (
-        <div style={{ textAlign: "center", padding: "4rem 0", color: "#5d5f5f" }}>
+        <div style={{ textAlign: "center", padding: "4rem 0", color: "var(--muted)" }}>
           <span className="material-symbols-outlined" style={{ fontSize: "36px", animation: "spin 1s linear infinite" }}>
             sync
           </span>
           <p style={{ marginTop: "1rem", fontWeight: 600 }}>Loading your order history...</p>
+        </div>
+      ) : loadError ? (
+        <div className="stitch-empty-cart" role="alert">
+          <span className="material-symbols-outlined stitch-empty-icon">cloud_off</span>
+          <h2 className="stitch-empty-title">We couldn't load your orders</h2>
+          <p className="stitch-empty-desc">{loadError}</p>
+          <button type="button" onClick={fetchOrders} className="stitch-checkout-btn" style={{ maxWidth: "200px" }}>
+            Try again
+          </button>
         </div>
       ) : filteredOrders.length === 0 ? (
         <div className="stitch-empty-cart">
@@ -179,7 +189,7 @@ const Orders = () => {
             Explore our curated selection of travel luggage, everyday carry, and acoustic essentials.
           </p>
           <Link to="/shop" className="stitch-checkout-btn" style={{ maxWidth: "200px", textDecoration: "none" }}>
-            Start Shopping
+            Start shopping
           </Link>
         </div>
       ) : (
@@ -206,17 +216,17 @@ const Orders = () => {
                 {/* Order Card Top Bar */}
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "1rem", borderBottom: "1px solid rgba(0,0,0,0.06)", paddingBottom: "1rem", marginBottom: "1.25rem" }}>
                   <div>
-                    <span style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "0.06em", color: "#8c8e8e", textTransform: "uppercase", display: "block" }}>
+                    <span style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "0.005em", color: "var(--faint)", display: "block" }}>
                       Order #{order._id?.slice(-8).toUpperCase()}
                     </span>
-                    <span style={{ fontSize: "13px", color: "#5d5f5f" }}>
+                    <span style={{ fontSize: "13px", color: "var(--muted)" }}>
                       Placed on {dateStr}
                     </span>
                   </div>
 
                   <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
                     {getStatusBadge(order.status)}
-                    <span style={{ fontSize: "16px", fontWeight: 700, color: "#000" }}>
+                    <span style={{ fontSize: "16px", fontWeight: 700, color: "var(--ink)" }}>
                       ₹{Number(order.totalAmount || 0).toLocaleString("en-IN")}
                     </span>
                   </div>
@@ -232,10 +242,10 @@ const Orders = () => {
                         style={{ width: "56px", height: "56px", objectFit: "cover", borderRadius: "8px", background: "#f4f4f5" }}
                       />
                       <div style={{ flexGrow: 1 }}>
-                        <div style={{ fontSize: "14px", fontWeight: 600, color: "#000" }}>
-                          {item.name || item.product?.name || "Product Item"}
+                        <div style={{ fontSize: "14px", fontWeight: 600, color: "var(--ink)" }}>
+                          {item.name || item.product?.name || "Product item"}
                         </div>
-                        <div style={{ fontSize: "12px", color: "#5d5f5f" }}>
+                        <div style={{ fontSize: "12px", color: "var(--muted)" }}>
                           Qty: {item.quantity || 1} • ₹{(item.price || 0).toLocaleString("en-IN")}
                         </div>
                       </div>
@@ -245,8 +255,8 @@ const Orders = () => {
 
                 {/* Bottom Actions */}
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", borderTop: "1px solid rgba(0,0,0,0.06)", paddingTop: "1rem" }}>
-                  <div style={{ fontSize: "12px", color: "#5d5f5f" }}>
-                    Payment: <strong style={{ color: "#000" }}>{order.paymentMethod || "RAZORPAY"}</strong> ({order.paymentStatus || "paid"})
+                  <div style={{ fontSize: "12px", color: "var(--muted)" }}>
+                    Payment: <strong style={{ color: "var(--ink)" }}>{order.paymentMethod || "RAZORPAY"}</strong> ({order.paymentStatus || "paid"})
                   </div>
 
                   <div style={{ display: "flex", gap: "8px" }}>
@@ -255,9 +265,9 @@ const Orders = () => {
                         onClick={() => handleCancelOrder(order._id)}
                         disabled={cancellingId === order._id}
                         className="stitch-filter-pill"
-                        style={{ color: "#b91c1c", borderColor: "#fecaca" }}
+                        style={{ color: "var(--danger)", borderColor: "var(--danger-soft)" }}
                       >
-                        {cancellingId === order._id ? "Cancelling..." : "Cancel Order"}
+                        {cancellingId === order._id ? "Cancelling..." : "Cancel order"}
                       </button>
                     )}
 
@@ -274,7 +284,7 @@ const Orders = () => {
                       className="stitch-sort-pill"
                       style={{ padding: "0.45rem 1rem" }}
                     >
-                      <span>View Details</span>
+                      <span>View details</span>
                       <span className="material-symbols-outlined" style={{ fontSize: "15px" }}>visibility</span>
                     </button>
                   </div>
@@ -293,12 +303,12 @@ const Orders = () => {
             onClick={e => e.stopPropagation()}
             style={{ maxWidth: "600px", margin: "auto", borderRadius: "20px" }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #f0f0f0", paddingBottom: "1rem" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--line)", paddingBottom: "1rem" }}>
               <div>
                 <h3 style={{ fontSize: "18px", fontWeight: 700, margin: 0 }}>
-                  Order Details
+                  Order details
                 </h3>
-                <span style={{ fontSize: "12px", color: "#8c8e8e" }}>
+                <span style={{ fontSize: "12px", color: "var(--faint)" }}>
                   Order #{selectedOrder._id}
                 </span>
               </div>
@@ -308,23 +318,23 @@ const Orders = () => {
             </div>
 
             {/* Status Timeline */}
-            <div style={{ background: "#f9fafb", borderRadius: "12px", padding: "1rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ background: "var(--surface)", borderRadius: "12px", padding: "1rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <span style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", color: "#8c8e8e" }}>Current Status</span>
+                <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--faint)" }}>Current status</span>
                 <div style={{ marginTop: "4px" }}>{getStatusBadge(selectedOrder.status)}</div>
               </div>
               <div style={{ textAlign: "right" }}>
-                <span style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", color: "#8c8e8e" }}>Delivery Partner</span>
-                <div style={{ fontSize: "13px", fontWeight: 600, color: "#000", marginTop: "4px" }}>Bluedart Express</div>
+                <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--faint)" }}>Delivery partner</span>
+                <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--ink)", marginTop: "4px" }}>Bluedart Express</div>
               </div>
             </div>
 
             {/* Shipping Address */}
             <div>
-              <div style={{ fontSize: "12px", fontWeight: 700, textTransform: "uppercase", color: "#8c8e8e", marginBottom: "6px" }}>
-                Shipping Address
+              <div style={{ fontSize: "12px", fontWeight: 700, color: "var(--faint)", marginBottom: "6px" }}>
+                Shipping address
               </div>
-              <div style={{ fontSize: "13px", color: "#18181b", lineHeight: 1.5, background: "#fff", border: "1px solid #e5e5e5", borderRadius: "10px", padding: "10px 14px" }}>
+              <div style={{ fontSize: "13px", color: "#18181b", lineHeight: 1.5, background: "#fff", border: "1px solid var(--line)", borderRadius: "10px", padding: "10px 14px" }}>
                 <strong>{selectedOrder.shippingDetails?.name || selectedOrder.user?.name || user?.name}</strong><br />
                 {selectedOrder.address || selectedOrder.shippingDetails?.address}<br />
                 {selectedOrder.city || selectedOrder.shippingDetails?.city}, {selectedOrder.state || selectedOrder.shippingDetails?.state} - {selectedOrder.pin || selectedOrder.shippingDetails?.pin}<br />
@@ -333,7 +343,7 @@ const Orders = () => {
             </div>
 
             {/* Summary */}
-            <div style={{ borderTop: "1px solid #f0f0f0", paddingTop: "1rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ borderTop: "1px solid var(--line)", paddingTop: "1rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span style={{ fontSize: "14px", fontWeight: 600 }}>Total Paid:</span>
               <span style={{ fontSize: "20px", fontWeight: 700 }}>₹{Number(selectedOrder.totalAmount || 0).toLocaleString("en-IN")}</span>
             </div>

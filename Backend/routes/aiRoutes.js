@@ -1,26 +1,11 @@
 const express = require("express");
 const router = express.Router();
-const jwt = require("jsonwebtoken");
-const User = require("../model/User");
+const { optionalAuth } = require("../middleware/authMiddleware");
+const { rateLimit } = require("../middleware/rateLimit");
 const { chatWithAI } = require("../controllers/aiController");
 
-// Optional Auth Middleware (attaches req.user if Bearer token is provided, but does not block guests)
-const optionalAuth = async (req, res, next) => {
-  if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")) {
-    try {
-      const token = req.headers.authorization.split(" ")[1];
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      if (decoded && decoded.id) {
-        req.user = await User.findById(decoded.id).select("-password");
-      }
-    } catch (err) {
-      // Guest mode on invalid token
-      req.user = null;
-    }
-  }
-  next();
-};
+const chatLimiter = rateLimit({ windowMs: 60 * 1000, max: 15, message: "You're sending messages too quickly. Please wait a moment." });
 
-router.post("/chat", optionalAuth, chatWithAI);
+router.post("/chat", chatLimiter, optionalAuth, chatWithAI);
 
 module.exports = router;

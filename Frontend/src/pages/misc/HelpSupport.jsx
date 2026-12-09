@@ -93,7 +93,7 @@ const HelpSupport = () => {
         </nav>
 
         <div className="stitch-catalog-eyebrow">
-          CUSTOMER CARE
+          Customer care
         </div>
 
         <h1 className="stitch-hero-title">
@@ -107,7 +107,7 @@ const HelpSupport = () => {
 
       {/* Search Bar */}
       <div style={{ position: "relative", maxWidth: "600px", marginBottom: "2.5rem" }}>
-        <span className="material-symbols-outlined" style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "#8c8e8e", fontSize: "20px" }}>
+        <span className="material-symbols-outlined" style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "var(--faint)", fontSize: "20px" }}>
           search
         </span>
         <input
@@ -128,7 +128,7 @@ const HelpSupport = () => {
         {searchQuery && (
           <button
             onClick={() => setSearchQuery("")}
-            style={{ position: "absolute", right: "14px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#8c8e8e" }}
+            style={{ position: "absolute", right: "14px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--faint)" }}
           >
             <span className="material-symbols-outlined">close</span>
           </button>
@@ -139,13 +139,13 @@ const HelpSupport = () => {
         {/* Accordions */}
         <div style={{ gridColumn: "1 / -1" }}>
           {filteredFAQs.length === 0 ? (
-            <div style={{ padding: "2rem 0", color: "#5d5f5f" }}>
+            <div style={{ padding: "2rem 0", color: "var(--muted)" }}>
               <p>No matching questions found for "{searchQuery}". Try contacting our support team directly below.</p>
             </div>
           ) : (
             filteredFAQs.map((group, gIdx) => (
               <div key={gIdx} style={{ marginBottom: "2rem" }}>
-                <h2 style={{ fontSize: "16px", fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: "#000", marginBottom: "1rem" }}>
+                <h2 style={{ fontSize: "16px", fontWeight: 700, letterSpacing: "0.005em", color: "var(--ink)", marginBottom: "1rem" }}>
                   {group.category}
                 </h2>
 
@@ -174,23 +174,23 @@ const HelpSupport = () => {
                             display: "flex",
                             justifyContent: "space-between",
                             alignItems: "center",
-                            background: isOpen ? "#fafafa" : "#fff",
+                            background: isOpen ? "var(--surface)" : "#fff",
                             border: "none",
                             cursor: "pointer",
                             textAlign: "left",
                             fontFamily: "inherit"
                           }}
                         >
-                          <span style={{ fontSize: "14px", fontWeight: 600, color: "#000" }}>
+                          <span style={{ fontSize: "14px", fontWeight: 600, color: "var(--ink)" }}>
                             {item.q}
                           </span>
-                          <span className="material-symbols-outlined" style={{ fontSize: "20px", color: "#8c8e8e", transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}>
+                          <span className="material-symbols-outlined" style={{ fontSize: "20px", color: "var(--faint)", transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}>
                             expand_more
                           </span>
                         </button>
 
                         {isOpen && (
-                          <div style={{ padding: "1rem 1.25rem", fontSize: "14px", color: "#5d5f5f", lineHeight: 1.6, borderTop: "1px solid rgba(0,0,0,0.05)" }}>
+                          <div style={{ padding: "1rem 1.25rem", fontSize: "14px", color: "var(--muted)", lineHeight: 1.6, borderTop: "1px solid rgba(0,0,0,0.05)" }}>
                             {item.a}
                           </div>
                         )}
@@ -205,31 +205,31 @@ const HelpSupport = () => {
 
         {/* Contact Banner Cards */}
         <div style={{ background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: "16px", padding: "1.5rem", display: "flex", alignItems: "center", gap: "1rem", boxShadow: "0 2px 8px rgba(0,0,0,0.02)" }}>
-          <span className="material-symbols-outlined" style={{ fontSize: "32px", color: "#000" }}>
+          <span className="material-symbols-outlined" style={{ fontSize: "32px", color: "var(--ink)" }}>
             mail
           </span>
           <div>
-            <h3 style={{ fontSize: "15px", fontWeight: 700, margin: "0 0 2px", color: "#000" }}>
-              Email Customer Care
+            <h3 style={{ fontSize: "15px", fontWeight: 700, margin: "0 0 2px", color: "var(--ink)" }}>
+              Email customer care
             </h3>
-            <p style={{ fontSize: "13px", color: "#5d5f5f", margin: "0 0 8px" }}>
+            <p style={{ fontSize: "13px", color: "var(--muted)", margin: "0 0 8px" }}>
               support@shopsphere.in (Response within 24h)
             </p>
-            <Link to="/contact" style={{ fontSize: "12px", fontWeight: 700, color: "#000", textDecoration: "underline" }}>
+            <Link to="/contact" style={{ fontSize: "12px", fontWeight: 700, color: "var(--ink)", textDecoration: "underline" }}>
               Open Contact Form &rarr;
             </Link>
           </div>
         </div>
 
         <div style={{ background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: "16px", padding: "1.5rem", display: "flex", alignItems: "center", gap: "1rem", boxShadow: "0 2px 8px rgba(0,0,0,0.02)" }}>
-          <span className="material-symbols-outlined" style={{ fontSize: "32px", color: "#000" }}>
+          <span className="material-symbols-outlined" style={{ fontSize: "32px", color: "var(--ink)" }}>
             location_on
           </span>
           <div>
-            <h3 style={{ fontSize: "15px", fontWeight: 700, margin: "0 0 2px", color: "#000" }}>
+            <h3 style={{ fontSize: "15px", fontWeight: 700, margin: "0 0 2px", color: "var(--ink)" }}>
               Flagship Studio &amp; HQ
             </h3>
-            <p style={{ fontSize: "13px", color: "#5d5f5f", margin: 0 }}>
+            <p style={{ fontSize: "13px", color: "var(--muted)", margin: 0 }}>
               ShopSphere Private Limited, Indiranagar, Bengaluru, KA 560038
             </p>
           </div>

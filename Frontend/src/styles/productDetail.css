@@ -31,9 +31,9 @@
   gap: 0.5rem;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #000000;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--ink);
   text-decoration: none;
   transition: opacity var(--dur-fast) var(--ease-out-quad);
 }
@@ -45,20 +45,20 @@
 .stitch-pdp-breadcrumbs {
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #5d5f5f;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--muted);
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
 }
 
 .stitch-pdp-breadcrumbs a:hover {
-  color: #000000;
+  color: var(--ink);
 }
 
 .stitch-pdp-breadcrumbs .active {
-  color: #000000;
+  color: var(--ink);
   font-weight: 700;
 }
 
@@ -121,14 +121,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all var(--dur-fast) var(--ease-out-quad);
+  transition: color var(--dur-fast) var(--ease-out-quad), background-color var(--dur-fast) var(--ease-out-quad), border-color var(--dur-fast) var(--ease-out-quad), box-shadow var(--dur-fast) var(--ease-out-quad), transform var(--dur-fast) var(--ease-out-quad), opacity var(--dur-fast) var(--ease-out-quad);
   opacity: 0.75;
   flex-shrink: 0;
 }
 
 .stitch-thumb-btn.active,
 .stitch-thumb-btn:hover {
-  border-color: #000000;
+  border-color: var(--ink);
   opacity: 1;
   transform: scale(1.02);
 }
@@ -196,7 +196,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #000000;
+  color: var(--ink);
   border: none;
   cursor: pointer;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
@@ -221,9 +221,9 @@
 .stitch-pdp-brand-tag {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #5d5f5f;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--muted);
   margin-bottom: 0.4rem;
 }
 
@@ -231,7 +231,7 @@
   font-size: 34px;
   font-weight: 700;
   letter-spacing: -0.03em;
-  color: #000000;
+  color: var(--ink);
   line-height: 1.2;
   margin-bottom: 0.75rem;
 }
@@ -254,7 +254,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background-color: #000000;
+  background-color: var(--ink);
   color: #ffffff;
   padding: 0.25rem 0.6rem;
   border-radius: 6px;
@@ -264,7 +264,7 @@
 
 .stitch-reviews-count-text {
   font-size: 13px;
-  color: #5d5f5f;
+  color: var(--muted);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -274,23 +274,23 @@
   border-radius: 9999px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .stitch-stock-badge.in-stock {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .stitch-stock-badge.low-stock {
-  background: #fef9c3;
+  background: var(--warning-soft);
   color: #854d0e;
 }
 
 .stitch-stock-badge.out-of-stock {
-  background: #fee2e2;
-  color: #dc2626;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 /* Price Block */
@@ -306,29 +306,29 @@
   font-size: 32px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #000000;
+  color: var(--ink);
 }
 
 .stitch-pdp-mrp {
   font-size: 18px;
-  color: #8c8e8e;
+  color: var(--faint);
   text-decoration: line-through;
 }
 
 .stitch-pdp-discount-pill {
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.005em;
   padding: 0.25rem 0.6rem;
   border-radius: 4px;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .stitch-pdp-tax-notice {
   font-size: 12px;
-  color: #5d5f5f;
+  color: var(--muted);
   margin-bottom: 1.5rem;
 }
 
@@ -347,8 +347,8 @@
 .stitch-selector-header {
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   margin-bottom: 0.75rem;
   display: flex;
   justify-content: space-between;
@@ -371,7 +371,7 @@
 }
 
 .stitch-color-btn.active {
-  outline: 2px solid #000000;
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
@@ -384,22 +384,22 @@
 .stitch-size-btn {
   padding: 0.65rem 1.25rem;
   border-radius: 9999px;
-  border: 1px solid #cfc4c5;
+  border: 1px solid var(--line-strong);
   background: #ffffff;
-  color: #000000;
+  color: var(--ink);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   cursor: pointer;
-  transition: all var(--dur-fast) var(--ease-out-quad);
+  transition: color var(--dur-fast) var(--ease-out-quad), background-color var(--dur-fast) var(--ease-out-quad), border-color var(--dur-fast) var(--ease-out-quad), box-shadow var(--dur-fast) var(--ease-out-quad), transform var(--dur-fast) var(--ease-out-quad), opacity var(--dur-fast) var(--ease-out-quad);
 }
 
 .stitch-size-btn.active,
 .stitch-size-btn:hover {
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
-  border-color: #000000;
+  border-color: var(--ink);
 }
 
 /* Action Buttons */
@@ -415,12 +415,12 @@
   width: 100%;
   padding: 1.15rem;
   border-radius: 9999px;
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   border: none;
   cursor: pointer;
   display: flex;
@@ -436,7 +436,7 @@
 }
 
 .stitch-btn-black:disabled {
-  background: #cfc4c5;
+  background: var(--line-strong);
   cursor: not-allowed;
   transform: none;
 }
@@ -446,12 +446,12 @@
   padding: 1.15rem;
   border-radius: 9999px;
   background: #ffffff;
-  color: #000000;
-  border: 1px solid #000000;
+  color: var(--ink);
+  border: 1px solid var(--ink);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   cursor: pointer;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
   transition: background-color var(--dur-fast) var(--ease-out-quad);
@@ -461,24 +461,24 @@
 }
 
 .stitch-btn-white:hover {
-  background: #f5f5f5;
+  background: var(--surface);
 }
 
 /* PIN Code Delivery Checker */
 .stitch-pincode-card {
-  background: #f9f9f9;
+  background: var(--surface);
   border-radius: 12px;
   padding: 1.25rem;
   margin-bottom: 1.5rem;
-  border: 1px solid #e8e8e8;
+  border: 1px solid var(--line);
 }
 
 .stitch-pincode-header {
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #000000;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--ink);
   margin-bottom: 0.75rem;
   display: flex;
   align-items: center;
@@ -494,7 +494,7 @@
 .stitch-pincode-input {
   flex-grow: 1;
   background: #ffffff;
-  border: 1px solid #cfc4c5;
+  border: 1px solid var(--line-strong);
   padding: 0.65rem 1rem;
   border-radius: 8px;
   font-size: 14px;
@@ -502,14 +502,14 @@
 }
 
 .stitch-pincode-btn {
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   padding: 0.65rem 1.25rem;
   border-radius: 8px;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 .stitch-pincode-result {
@@ -519,11 +519,11 @@
 
 /* Offers Card */
 .stitch-offers-box {
-  background: #f9f9f9;
+  background: var(--surface);
   border-radius: 12px;
   padding: 1.25rem;
   margin-bottom: 1.5rem;
-  border: 1px solid #e8e8e8;
+  border: 1px solid var(--line);
 }
 
 .stitch-offer-item {
@@ -532,7 +532,7 @@
   gap: 8px;
   margin-bottom: 0.5rem;
   font-size: 13px;
-  color: #1a1c1c;
+  color: var(--ink);
 }
 
 .stitch-offer-item:last-child {
@@ -549,7 +549,7 @@
 
 .stitch-policy-item {
   background: #ffffff;
-  border: 1px solid #e8e8e8;
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 0.75rem;
   text-align: center;
@@ -562,32 +562,32 @@
 .stitch-policy-item span.title {
   font-size: 11px;
   font-weight: 700;
-  color: #000000;
-  text-transform: uppercase;
+  color: var(--ink);
+  text-transform: none;
 }
 
 .stitch-policy-item span.sub {
   font-size: 10px;
-  color: #5d5f5f;
+  color: var(--muted);
 }
 
 /* Accordions */
 .stitch-accordion-wrap {
-  border-top: 1px solid #e8e8e8;
+  border-top: 1px solid var(--line);
 }
 
 .stitch-accordion-item {
   padding: 1.25rem 0;
-  border-bottom: 1px solid #e8e8e8;
+  border-bottom: 1px solid var(--line);
   display: flex;
   justify-content: space-between;
   align-items: center;
   cursor: pointer;
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #000000;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--ink);
 }
 
 /* Specs Table */
@@ -599,7 +599,7 @@
 }
 
 .stitch-specs-table tr {
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--line);
 }
 
 .stitch-specs-table td {
@@ -608,12 +608,12 @@
 
 .stitch-specs-table td.key {
   font-weight: 600;
-  color: #5d5f5f;
+  color: var(--muted);
   width: 40%;
 }
 
 .stitch-specs-table td.val {
-  color: #000000;
+  color: var(--ink);
 }
 
 /* Highlights List */

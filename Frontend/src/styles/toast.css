@@ -29,7 +29,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   padding: 14px 18px;
   border-radius: 14px;
@@ -59,7 +59,7 @@
 
 .stitch-toast-check {
   font-size: 22px;
-  color: #4ade80;
+  color: var(--success);
   font-variation-settings: 'FILL' 1;
 }
 
@@ -86,15 +86,15 @@
 .stitch-toast-title {
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   margin: 0;
   color: #ffffff;
 }
 
 .stitch-toast-msg {
   font-size: 12px;
-  color: #cfc4c5;
+  color: var(--line-strong);
   margin: 2px 0 0 0;
   white-space: nowrap;
   overflow: hidden;

@@ -37,7 +37,7 @@
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #000000;
+  color: var(--ink);
   margin-bottom: 1.75rem;
 }
 
@@ -63,7 +63,7 @@
 
 .stitch-floating-input {
   position: relative;
-  background: #f9f9f9;
+  background: var(--surface);
   border-radius: 9999px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 }
@@ -76,7 +76,7 @@
   padding: 24px 24px 8px 24px;
   border: 1px solid transparent;
   font-size: 15px;
-  color: #000000;
+  color: var(--ink);
   outline: none;
   transition: border-color 0.2s ease;
   font-family: inherit;
@@ -84,7 +84,7 @@
 
 .stitch-floating-input input:focus,
 .stitch-floating-input select:focus {
-  border-color: #000000;
+  border-color: var(--ink);
 }
 
 .stitch-floating-input label {
@@ -92,9 +92,9 @@
   left: 24px;
   top: 50%;
   transform: translateY(-50%);
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
   pointer-events: none;
-  color: #5d5f5f;
+  color: var(--muted);
   font-size: 15px;
 }
 
@@ -103,10 +103,10 @@
 .stitch-floating-input select + label {
   top: 10px;
   font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  text-transform: none;
+  letter-spacing: 0.005em;
   font-weight: 700;
-  color: #000000;
+  color: var(--ink);
 }
 
 /* Payment Methods */
@@ -121,7 +121,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 1.5rem;
-  background: #f9f9f9;
+  background: var(--surface);
   border-radius: 1rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
   cursor: pointer;
@@ -130,7 +130,7 @@
 }
 
 .stitch-payment-option.selected {
-  border-color: #000000;
+  border-color: var(--ink);
 }
 
 .stitch-payment-option-left {
@@ -142,14 +142,14 @@
 .stitch-payment-radio {
   width: 1.25rem;
   height: 1.25rem;
-  accent-color: #000000;
+  accent-color: var(--ink);
   cursor: pointer;
 }
 
 .stitch-payment-name {
   font-size: 17px;
   font-weight: 600;
-  color: #000000;
+  color: var(--ink);
 }
 
 .stitch-cc-nested-fields {
@@ -163,7 +163,7 @@
 
 /* Order Summary Box */
 .stitch-checkout-summary-box {
-  background: #f9f9f9;
+  background: var(--surface);
   border-radius: 1rem;
   padding: 2rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
@@ -178,7 +178,7 @@
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #000000;
+  color: var(--ink);
 }
 
 .stitch-mini-cart-list {
@@ -198,7 +198,7 @@
 .stitch-mini-cart-thumb {
   width: 4rem;
   height: 4rem;
-  background-color: #E5E5E5;
+  background-color: var(--line);
   border-radius: 4px;
   overflow: hidden;
   flex-shrink: 0;
@@ -218,19 +218,19 @@
 .stitch-mini-cart-name {
   font-size: 15px;
   font-weight: 700;
-  color: #000000;
+  color: var(--ink);
 }
 
 .stitch-mini-cart-qty {
   font-size: 13px;
-  color: #5d5f5f;
+  color: var(--muted);
   opacity: 0.7;
 }
 
 .stitch-mini-cart-price {
   font-size: 15px;
   font-weight: 700;
-  color: #000000;
+  color: var(--ink);
 }
 
 /* Totals List */
@@ -246,7 +246,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 15px;
-  color: #5d5f5f;
+  color: var(--muted);
 }
 
 .stitch-checkout-grand-total {
@@ -255,20 +255,20 @@
   align-items: center;
   font-size: 24px;
   font-weight: 700;
-  color: #000000;
+  color: var(--ink);
 }
 
 .stitch-complete-btn {
   width: 100%;
   padding: 1.25rem 2rem;
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   border-radius: 9999px;
   border: none;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   cursor: pointer;
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
@@ -281,7 +281,7 @@
 /* Confirmation Modal / Screen */
 .stitch-success-card {
   text-align: center;
-  background: #f9f9f9;
+  background: var(--surface);
   border-radius: 1rem;
   padding: 4rem 2rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
@@ -291,6 +291,6 @@
 
 .stitch-success-icon {
   font-size: 64px;
-  color: #10b981;
+  color: var(--success);
   margin-bottom: 1.5rem;
 }

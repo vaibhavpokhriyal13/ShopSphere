@@ -22,29 +22,29 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: #8c8e8e;
+  color: var(--faint);
   margin-top: 0.25rem;
   margin-bottom: 0.85rem;
   animation: stitchFadeIn var(--dur-norm) var(--ease-out-quad) forwards;
 }
 
 .stitch-breadcrumb-link {
-  color: #8c8e8e;
+  color: var(--faint);
   text-decoration: none;
   transition: color var(--dur-fast) var(--ease-out-quad);
 }
 
 .stitch-breadcrumb-link:hover {
-  color: #000000;
+  color: var(--ink);
 }
 
 .stitch-breadcrumb-sep {
-  color: #cfc4c5;
+  color: var(--line-strong);
   font-size: 11px;
 }
 
 .stitch-breadcrumb-current {
-  color: #000000;
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -52,9 +52,9 @@
 .stitch-catalog-eyebrow {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #8c8e8e;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--faint);
   margin-bottom: 0.65rem;
   animation: stitchHeroTitleIn var(--dur-norm) var(--ease-spring) forwards;
   animation-delay: 50ms;
@@ -70,7 +70,7 @@
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.03em;
-  color: #000000;
+  color: var(--ink);
   margin-bottom: 0.85rem;
   animation: stitchHeroTitleIn var(--dur-norm) var(--ease-spring) forwards;
   animation-delay: 100ms;
@@ -91,7 +91,7 @@
   font-size: 15.5px;
   line-height: 1.6;
   letter-spacing: -0.01em;
-  color: #5d5f5f;
+  color: var(--muted);
   max-width: 620px;
   animation: stitchHeroDescIn var(--dur-slow) var(--ease-spring) forwards;
   animation-delay: 150ms;
@@ -166,11 +166,11 @@
 
 .stitch-filter-pill {
   background: #ffffff;
-  color: #000000;
+  color: var(--ink);
   font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   padding: 0.5rem 1rem;
   border-radius: 9999px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
@@ -180,7 +180,7 @@
   gap: 0.35rem;
   cursor: pointer;
   white-space: nowrap;
-  transition: all var(--dur-fast) var(--ease-spring);
+  transition: color var(--dur-fast) var(--ease-spring), background-color var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-spring), transform var(--dur-fast) var(--ease-spring), opacity var(--dur-fast) var(--ease-spring);
   position: relative;
   user-select: none;
   font-family: inherit;
@@ -188,15 +188,15 @@
 
 .stitch-filter-pill:hover,
 .stitch-filter-pill.open {
-  background: #f4f4f4;
+  background: var(--surface);
   border-color: rgba(0, 0, 0, 0.35);
   transform: translateY(-1px);
 }
 
 .stitch-filter-pill.active-filter {
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
-  border-color: #000000;
+  border-color: var(--ink);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
@@ -211,27 +211,27 @@
 /* Reset Button */
 .stitch-filter-reset-btn {
   background: #ffffff;
-  color: #b91c1c;
+  color: var(--danger);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   padding: 0.45rem 0.85rem;
   border-radius: 9999px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--danger-soft);
   display: inline-flex;
   align-items: center;
   gap: 4px;
   cursor: pointer;
   margin-left: 0.25rem;
   white-space: nowrap;
-  transition: all var(--dur-fast) ease;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, transform var(--dur-fast) ease, opacity var(--dur-fast) ease;
   font-family: inherit;
 }
 
 .stitch-filter-reset-btn:hover {
-  background: #fef2f2;
-  border-color: #b91c1c;
+  background: var(--danger-soft);
+  border-color: var(--danger);
   transform: translateY(-1px);
 }
 
@@ -243,31 +243,31 @@
 .stitch-product-count-badge {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #8c8e8e;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--faint);
   white-space: nowrap;
   padding: 0 0.25rem;
 }
 
 .stitch-sort-pill {
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   padding: 0.5rem 1.15rem;
   border-radius: 9999px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-  border: 1px solid #000000;
+  border: 1px solid var(--ink);
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   cursor: pointer;
   white-space: nowrap;
   position: relative;
-  transition: all var(--dur-fast) var(--ease-spring);
+  transition: color var(--dur-fast) var(--ease-spring), background-color var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-spring), transform var(--dur-fast) var(--ease-spring), opacity var(--dur-fast) var(--ease-spring);
   font-family: inherit;
 }
 
@@ -322,7 +322,7 @@
   padding: 8px 12px;
   font-size: 13px;
   font-weight: 500;
-  color: #1a1c1c;
+  color: var(--ink);
   background: none;
   border: none;
   border-radius: 8px;
@@ -334,12 +334,12 @@
 }
 
 .stitch-filter-menu-item:hover {
-  background: #f4f4f4;
-  color: #000000;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .stitch-filter-menu-item.selected {
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   font-weight: 600;
 }
@@ -367,6 +367,29 @@
     gap: 0.75rem;
     margin-bottom: 2rem;
   }
+}
+
+.stitch-sort-pill-mobile {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+}
+
+.stitch-filter-pill-select {
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.stitch-filter-pill-select option {
+  color: var(--ink);
+  background: var(--surface);
 }
 
 /* Mobile Filter Bottom Sheet / Modal */
@@ -591,18 +614,18 @@
 }
 
 .stitch-card-title a {
-  color: #000000;
+  color: var(--ink);
   text-decoration: none;
   transition: color var(--dur-fast) var(--ease-out-quad);
 }
 
 .stitch-card-title a:hover {
-  color: #5d5f5f;
+  color: var(--muted);
 }
 
 .stitch-card-subtitle {
   font-size: 13px;
-  color: #5d5f5f;
+  color: var(--muted);
   margin-bottom: 8px;
   line-height: 1.4;
   display: -webkit-box;
@@ -623,26 +646,26 @@
 .stitch-card-price {
   font-size: 16px;
   font-weight: 700;
-  color: #000000;
+  color: var(--ink);
 }
 
 .stitch-card-orig-price {
   font-size: 13px;
-  color: #8c8e8e;
+  color: var(--faint);
   text-decoration: line-through;
 }
 
 .stitch-card-add-btn {
   width: 100%;
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   border: none;
   padding: 10px 14px;
   border-radius: 9999px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -662,7 +685,7 @@
 }
 
 .stitch-card-add-btn.added {
-  background-color: #15803d;
+  background-color: var(--success);
   color: #ffffff;
 }
 
@@ -673,16 +696,16 @@
   gap: 6px;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #5d5f5f;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--muted);
   text-decoration: none;
   margin-bottom: 1.5rem;
   transition: color var(--dur-fast) var(--ease-out-quad), transform var(--dur-fast) var(--ease-spring);
 }
 
 .stitch-cart-back-link:hover {
-  color: #000000;
+  color: var(--ink);
   transform: translateX(-3px);
 }
 
@@ -700,7 +723,7 @@
 
 /* Cart Item Card & Smooth Removal */
 .stitch-cart-item-card {
-  background: #f9f9f9;
+  background: var(--surface);
   border-radius: 1rem;
   padding: 1.5rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
@@ -730,7 +753,7 @@
   width: 7.5rem;
   height: 7.5rem;
   flex-shrink: 0;
-  background-color: #E5E5E5;
+  background-color: var(--line);
   border-radius: 0.75rem;
   overflow: hidden;
   display: flex;
@@ -760,13 +783,13 @@
 .stitch-cart-item-name {
   font-size: 17px;
   font-weight: 700;
-  color: #000000;
+  color: var(--ink);
   margin-bottom: 4px;
 }
 
 .stitch-cart-item-desc {
   font-size: 14px;
-  color: #5d5f5f;
+  color: var(--muted);
   margin-bottom: 1rem;
   line-height: 1.4;
 }
@@ -783,11 +806,11 @@
 .stitch-cart-remove-text-btn {
   background: none;
   border: none;
-  color: #dc2626;
+  color: var(--danger);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -809,7 +832,7 @@
 .stitch-stepper {
   display: flex;
   align-items: center;
-  border: 1px solid #cfc4c5;
+  border: 1px solid var(--line-strong);
   border-radius: 9999px;
   background: #ffffff;
   overflow: hidden;
@@ -817,7 +840,7 @@
 }
 
 .stitch-stepper:focus-within {
-  border-color: #000000;
+  border-color: var(--ink);
 }
 
 .stitch-stepper-btn {
@@ -826,7 +849,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #000000;
+  color: var(--ink);
   background: transparent;
   border: none;
   cursor: pointer;
@@ -834,7 +857,7 @@
 }
 
 .stitch-stepper-btn:hover {
-  background: #eeeeee;
+  background: var(--line);
 }
 
 .stitch-stepper-btn:active {
@@ -846,12 +869,12 @@
   font-weight: 700;
   width: 2rem;
   text-align: center;
-  color: #000000;
+  color: var(--ink);
 }
 
 /* Summary Card */
 .stitch-summary-card {
-  background: #f9f9f9;
+  background: var(--surface);
   border-radius: 1rem;
   padding: 2rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
@@ -864,7 +887,7 @@
   font-size: 26px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #000000;
+  color: var(--ink);
   margin-bottom: 1.5rem;
   border-bottom: 1px solid rgba(207, 196, 197, 0.4);
   padding-bottom: 0.75rem;
@@ -876,7 +899,7 @@
   align-items: center;
   margin-bottom: 0.85rem;
   font-size: 15px;
-  color: #5d5f5f;
+  color: var(--muted);
 }
 
 .stitch-summary-row-total {
@@ -888,17 +911,17 @@
   margin-bottom: 1.75rem;
   font-size: 18px;
   font-weight: 700;
-  color: #000000;
+  color: var(--ink);
 }
 
 .stitch-checkout-btn {
   width: 100%;
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   padding: 1.15rem;
   border-radius: 9999px;
   border: none;
@@ -925,11 +948,11 @@
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  color: #5d5f5f;
+  color: var(--muted);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
 }
 
 /* Empty & Error State */
@@ -940,7 +963,7 @@
   justify-content: center;
   padding: 5rem 1.5rem;
   text-align: center;
-  background: #f9f9f9;
+  background: var(--surface);
   border-radius: 1rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
   animation: stitchPageFadeIn var(--dur-norm) var(--ease-spring) forwards;
@@ -948,13 +971,13 @@
 
 .stitch-empty-icon {
   font-size: 56px;
-  color: #8c8e8e;
+  color: var(--faint);
   margin-bottom: 1.25rem;
 }
 
 .stitch-empty-desc {
   font-size: 15px;
-  color: #5d5f5f;
+  color: var(--muted);
   margin-bottom: 1.75rem;
   max-width: 400px;
   line-height: 1.5;
@@ -1013,9 +1036,9 @@
   gap: 6px;
   font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #8c8e8e;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--faint);
   margin-bottom: 0.85rem;
 }
 
@@ -1024,14 +1047,14 @@
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.035em;
-  color: #000000;
+  color: var(--ink);
   margin-bottom: 1.15rem;
 }
 
 .storefront-hero-desc {
   font-size: 16px;
   line-height: 1.6;
-  color: #5d5f5f;
+  color: var(--muted);
   max-width: 520px;
   margin-bottom: 2rem;
 }
@@ -1044,12 +1067,12 @@
 }
 
 .storefront-hero-btn-primary {
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   padding: 0.95rem 1.85rem;
   border-radius: 9999px;
   text-decoration: none;
@@ -1057,7 +1080,7 @@
   align-items: center;
   gap: 8px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-  transition: all var(--dur-fast) var(--ease-spring);
+  transition: color var(--dur-fast) var(--ease-spring), background-color var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-spring), transform var(--dur-fast) var(--ease-spring), opacity var(--dur-fast) var(--ease-spring);
 }
 
 .storefront-hero-btn-primary:hover {
@@ -1068,11 +1091,11 @@
 
 .storefront-hero-btn-secondary {
   background: #ffffff;
-  color: #000000;
+  color: var(--ink);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   padding: 0.95rem 1.75rem;
   border-radius: 9999px;
   border: 1px solid rgba(0, 0, 0, 0.14);
@@ -1080,7 +1103,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all var(--dur-fast) var(--ease-spring);
+  transition: color var(--dur-fast) var(--ease-spring), background-color var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-spring), transform var(--dur-fast) var(--ease-spring), opacity var(--dur-fast) var(--ease-spring);
 }
 
 .storefront-hero-btn-secondary:hover {
@@ -1139,22 +1162,22 @@
   font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #000000;
+  color: var(--ink);
   margin: 0 0 4px;
 }
 
 .storefront-section-subtitle {
   font-size: 14px;
-  color: #5d5f5f;
+  color: var(--muted);
   margin: 0;
 }
 
 .storefront-view-all-link {
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #000000;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--ink);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -1163,7 +1186,7 @@
 }
 
 .storefront-view-all-link:hover {
-  color: #5d5f5f;
+  color: var(--muted);
   transform: translateX(3px);
 }
 
@@ -1221,13 +1244,13 @@
 .storefront-category-name {
   font-size: 15px;
   font-weight: 700;
-  color: #000000;
+  color: var(--ink);
   margin: 0 0 2px;
 }
 
 .storefront-category-count {
   font-size: 12px;
-  color: #8c8e8e;
+  color: var(--faint);
 }
 
 .storefront-category-arrow {
@@ -1238,19 +1261,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #000000;
-  transition: all var(--dur-fast) ease;
+  color: var(--ink);
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, transform var(--dur-fast) ease, opacity var(--dur-fast) ease;
 }
 
 .storefront-category-card:hover .storefront-category-arrow {
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   transform: translateX(2px);
 }
 
 /* 4. Editorial Collection Banner */
 .storefront-editorial-banner {
-  background: #000000;
+  background: var(--ink);
   color: #ffffff;
   border-radius: 20px;
   padding: 3.5rem 3rem;
@@ -1272,8 +1295,8 @@
 .storefront-editorial-eyebrow {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   color: #a1a1aa;
   margin-bottom: 0.5rem;
 }
@@ -1295,11 +1318,11 @@
 
 .storefront-editorial-btn {
   background: #ffffff;
-  color: #000000;
+  color: var(--ink);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  text-transform: none;
   padding: 0.9rem 1.8rem;
   border-radius: 9999px;
   text-decoration: none;
@@ -1307,7 +1330,7 @@
   align-items: center;
   gap: 8px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
-  transition: all var(--dur-fast) var(--ease-spring);
+  transition: color var(--dur-fast) var(--ease-spring), background-color var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-spring), transform var(--dur-fast) var(--ease-spring), opacity var(--dur-fast) var(--ease-spring);
 }
 
 .storefront-editorial-btn:hover {
@@ -1320,7 +1343,7 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1.5rem;
-  background: #fafafa;
+  background: var(--surface);
   border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 18px;
   padding: 2.25rem 2rem;
@@ -1342,7 +1365,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #000000;
+  color: var(--ink);
   flex-shrink: 0;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
 }
@@ -1350,13 +1373,13 @@
 .storefront-trust-title {
   font-size: 14px;
   font-weight: 700;
-  color: #000000;
+  color: var(--ink);
   margin: 0 0 2px;
 }
 
 .storefront-trust-desc {
   font-size: 12px;
-  color: #5d5f5f;
+  color: var(--muted);
   margin: 0;
   line-height: 1.4;
 }

@@ -1,193 +1,164 @@
 const Razorpay = require("razorpay");
 const crypto = require("crypto");
 const Order = require("../model/order");
-const dotenv = require("dotenv").config();
+const { isValidId } = require("../utils/helpers");
+const { sendOrderConfirmation } = require("./orderController");
 
-// Lazy initializer for Razorpay instance to prevent server crash if env keys are missing at startup
+// Lazy initializer so the server still boots when Razorpay keys are missing.
 const getRazorpayInstance = () => {
-    const keyId = process.env.RAZORPAY_KEY_ID ? process.env.RAZORPAY_KEY_ID.trim() : null;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET ? process.env.RAZORPAY_KEY_SECRET.trim() : null;
-    if (!keyId || !keySecret) {
-        return null;
-    }
-    return new Razorpay({
-        key_id: keyId,
-        key_secret: keySecret,
-    });
+    const keyId = process.env.RAZORPAY_KEY_ID?.trim();
+    const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
+    if (!keyId || !keySecret) return null;
+    return new Razorpay({ key_id: keyId, key_secret: keySecret });
 };
 
+const safeEqualHex = (a, b) => {
+    if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+    return crypto.timingSafeEqual(Buffer.from(a, "utf8"), Buffer.from(b, "utf8"));
+};
 
-// @desc    Create Razorpay Order
-// @route   POST /api/payment/order
-// @access  Private
+// @route POST /api/payment/order
+// Body: { orderId } — the ShopSphere order to pay for. The amount always comes from that order.
 const createOrder = async (req, res) => {
     try {
         const razorpayInstance = getRazorpayInstance();
         if (!razorpayInstance) {
-            return res.status(500).json({
-                message: "Razorpay keys (RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET) are not configured in .env"
-            });
+            return res.status(503).json({ message: "Online payments are not configured. Please choose Cash on Delivery." });
         }
 
-        const { amount, currency, receipt, notes } = req.body;
-
-        if (!amount) {
-            return res.status(400).json({ message: "Amount is required" });
+        const { orderId } = req.body || {};
+        if (!isValidId(orderId)) {
+            return res.status(400).json({ message: "A valid order id is required" });
         }
 
-        const options = {
-            amount: Math.round(Number(amount) * 100), // amount in smallest currency unit (paise)
-            currency: currency || "INR",
-            receipt: receipt || `receipt_${Date.now()}`,
-            notes: notes || {}
-        };
+        const order = await Order.findOne({ _id: orderId, user: req.user._id });
+        if (!order) {
+            return res.status(404).json({ message: "Order not found" });
+        }
+        if (order.paymentStatus === "paid") {
+            return res.status(400).json({ message: "This order is already paid" });
+        }
+        if (order.status === "cancelled") {
+            return res.status(400).json({ message: "This order was cancelled" });
+        }
 
-        const razorpayOrder = await razorpayInstance.orders.create(options);
-        res.status(200).json(razorpayOrder);
+        const razorpayOrder = await razorpayInstance.orders.create({
+            amount: Math.round(order.totalAmount * 100), // paise
+            currency: "INR",
+            receipt: order._id.toString(),
+            notes: { shopsphereOrderId: order._id.toString() }
+        });
+
+        order.razorpayOrderId = razorpayOrder.id;
+        await order.save();
+
+        res.status(200).json({
+            id: razorpayOrder.id,
+            amount: razorpayOrder.amount,
+            currency: razorpayOrder.currency,
+            keyId: process.env.RAZORPAY_KEY_ID.trim()
+        });
     } catch (error) {
         console.error("Error creating Razorpay order:", error);
-        res.status(500).json({ message: error.message || "Internal server error" });
+        res.status(502).json({ message: "Could not start the payment. Please try again." });
     }
 };
 
-// @desc    Verify Razorpay Payment Signature with HMAC SHA256 Digest
-// @route   POST /api/payment/verify
-// @access  Private
+// @route POST /api/payment/verify
 const verifyPayment = async (req, res) => {
     try {
-        const {
-            razorpayOrderId,
-            razorpayPaymentId,
-            razorpaySignature,
-            razorpay_order_id,
-            razorpay_payment_id,
-            razorpay_signature,
-            orderId // Optional: MongoDB Order ID to automatically update payment status
-        } = req.body;
+        const body = req.body || {};
+        const razorpayOrderId = body.razorpay_order_id || body.razorpayOrderId;
+        const paymentId = body.razorpay_payment_id || body.razorpayPaymentId;
+        const signature = body.razorpay_signature || body.razorpaySignature;
+        const { orderId } = body;
 
-        const order_id = razorpayOrderId || razorpay_order_id;
-        const payment_id = razorpayPaymentId || razorpay_payment_id;
-        const signature = razorpaySignature || razorpay_signature;
-
-        if (!order_id || !payment_id || !signature) {
-            return res.status(400).json({
-                success: false,
-                message: "Missing payment verification parameters (order_id, payment_id, signature)"
-            });
+        if (!razorpayOrderId || !paymentId || !signature || !isValidId(orderId)) {
+            return res.status(400).json({ success: false, message: "Missing payment verification parameters" });
         }
 
-        if (!process.env.RAZORPAY_KEY_SECRET) {
-            return res.status(500).json({
-                success: false,
-                message: "RAZORPAY_KEY_SECRET is not configured in .env"
-            });
+        const secret = process.env.RAZORPAY_KEY_SECRET?.trim();
+        if (!secret) {
+            return res.status(503).json({ success: false, message: "Online payments are not configured" });
         }
 
-        // Generate HMAC SHA256 digest
-        const payload = `${order_id}|${payment_id}`;
-        const generatedSignature = crypto
-            .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-            .update(payload)
-            .digest("hex");
-
-        // Compare signatures
-        const isAuthentic = generatedSignature === signature;
-
-        if (isAuthentic) {
-            // If MongoDB orderId was supplied, update order status in DB
-            if (orderId) {
-                const dbOrder = await Order.findById(orderId);
-                if (dbOrder) {
-                    dbOrder.paymentStatus = "paid";
-                    dbOrder.paymentId = payment_id;
-                    dbOrder.paidAt = new Date();
-                    await dbOrder.save();
-                }
-            }
-
-            return res.status(200).json({
-                success: true,
-                message: "Payment verified successfully",
-                paymentId: payment_id,
-                orderId: order_id
-            });
-        } else {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid payment signature (HMAC digest mismatch)"
-            });
+        const order = await Order.findOne({ _id: orderId, user: req.user._id });
+        if (!order || order.razorpayOrderId !== razorpayOrderId) {
+            return res.status(400).json({ success: false, message: "Payment does not match this order" });
         }
+
+        const expected = crypto.createHmac("sha256", secret).update(`${razorpayOrderId}|${paymentId}`).digest("hex");
+        if (!safeEqualHex(expected, signature)) {
+            order.paymentStatus = "failed";
+            await order.save();
+            return res.status(400).json({ success: false, message: "Payment signature is invalid" });
+        }
+
+        if (order.paymentStatus !== "paid") {
+            order.paymentStatus = "paid";
+            order.paymentId = paymentId;
+            order.paidAt = new Date();
+            if (order.status === "pending") order.status = "processing";
+            await order.save();
+            sendOrderConfirmation(order, req.user).catch(() => {});
+        }
+
+        return res.status(200).json({ success: true, message: "Payment verified", order });
     } catch (error) {
         console.error("Error verifying payment:", error);
         res.status(500).json({ success: false, message: "Internal server error" });
     }
 };
 
-// @desc    Razorpay Webhook verification with HMAC digest
-// @route   POST /api/payment/webhook
-// @access  Public (Razorpay server)
+// @route POST /api/payment/webhook (Razorpay servers)
+// Mounted with express.raw() in index.js so the HMAC is computed over the exact bytes Razorpay sent.
 const verifyWebhook = async (req, res) => {
     try {
-        const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_KEY_SECRET;
-
+        const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim();
         if (!webhookSecret) {
-            return res.status(500).json({ message: "Webhook secret is not configured" });
+            return res.status(503).json({ message: "Webhook secret is not configured" });
         }
 
-        const webhookSignature = req.headers["x-razorpay-signature"];
-        if (!webhookSignature) {
-            return res.status(400).json({ message: "Missing x-razorpay-signature header" });
-        }
-
-        const expectedSignature = crypto
-            .createHmac("sha256", webhookSecret)
-            .update(JSON.stringify(req.body))
-            .digest("hex");
-
-        if (expectedSignature === webhookSignature) {
-            const event = req.body.event;
-
-            if (event === "payment.captured" || event === "order.paid") {
-                const paymentEntity = req.body.payload?.payment?.entity;
-                if (paymentEntity) {
-                    const dbOrder = await Order.findOne({ paymentId: paymentEntity.id });
-                    if (dbOrder) {
-                        dbOrder.paymentStatus = "paid";
-                        dbOrder.paidAt = new Date();
-                        await dbOrder.save();
-                    }
-                }
-            }
-
-            return res.status(200).json({ status: "ok" });
-        } else {
+        const signature = req.headers["x-razorpay-signature"];
+        const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.from(JSON.stringify(req.body || {}));
+        const expected = crypto.createHmac("sha256", webhookSecret).update(rawBody).digest("hex");
+        if (!safeEqualHex(expected, signature)) {
             return res.status(400).json({ message: "Invalid webhook signature" });
         }
+
+        const event = JSON.parse(rawBody.toString("utf8"));
+        if (event.event === "payment.captured" || event.event === "order.paid") {
+            const payment = event.payload?.payment?.entity;
+            if (payment?.order_id) {
+                const order = await Order.findOne({ razorpayOrderId: payment.order_id });
+                if (order && order.paymentStatus !== "paid") {
+                    order.paymentStatus = "paid";
+                    order.paymentId = payment.id;
+                    order.paidAt = new Date();
+                    if (order.status === "pending") order.status = "processing";
+                    await order.save();
+                }
+            }
+        }
+        return res.status(200).json({ status: "ok" });
     } catch (error) {
         console.error("Error handling webhook:", error);
         res.status(500).json({ message: "Internal server error" });
     }
 };
 
-// @desc    Get payment details from Razorpay
-// @route   GET /api/payment/:paymentId
-// @access  Private
+// @route GET /api/payment/:paymentId (admin)
 const getPaymentDetails = async (req, res) => {
     try {
         const razorpayInstance = getRazorpayInstance();
         if (!razorpayInstance) {
-            return res.status(500).json({ message: "Razorpay keys not configured" });
+            return res.status(503).json({ message: "Razorpay keys not configured" });
         }
-
         const payment = await razorpayInstance.payments.fetch(req.params.paymentId);
-        if (!payment) {
-            return res.status(404).json({ message: "Payment not found" });
-        }
-
         res.status(200).json(payment);
     } catch (error) {
         console.error("Error fetching payment details:", error);
-        res.status(500).json({ message: error.message || "Internal server error" });
+        res.status(404).json({ message: "Payment not found" });
     }
 };
 

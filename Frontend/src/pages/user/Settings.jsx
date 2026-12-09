@@ -41,19 +41,17 @@ const Settings = () => {
   const handleUpdateProfile = async (e) => {
     e.preventDefault()
     if (!name.trim()) {
-      alert("Name is required.")
+      showToast("Check the form", "Name is required.")
       return
     }
 
     setSavingProfile(true)
     try {
-      const res = await userAPI.updateProfile({ name, phone })
-      if (updateUser) {
-        updateUser({ ...user, name, phone })
-      }
-      showToast(null, "Profile information updated successfully")
+      const res = await userAPI.updateProfile({ name: name.trim(), phone: phone.trim() })
+      updateUser({ name: res?.user?.name ?? name.trim(), phone: res?.user?.phone ?? phone.trim() })
+      showToast("Profile saved", "")
     } catch (err) {
-      alert(err.message || "Failed to update profile")
+      showToast("Something went wrong", err.message || "Failed to update profile")
     } finally {
       setSavingProfile(false)
     }
@@ -62,17 +60,17 @@ const Settings = () => {
   const handleChangePassword = async (e) => {
     e.preventDefault()
     if (!currentPassword || !newPassword) {
-      alert("Please enter current and new passwords.")
+      showToast("Check the form", "Please enter current and new passwords.")
       return
     }
 
     if (newPassword.length < 6) {
-      alert("New password must be at least 6 characters long.")
+      showToast("Check the form", "New password must be at least 6 characters long.")
       return
     }
 
     if (newPassword !== confirmPassword) {
-      alert("New passwords do not match.")
+      showToast("Check the form", "New passwords do not match.")
       return
     }
 
@@ -84,7 +82,7 @@ const Settings = () => {
       setNewPassword("")
       setConfirmPassword("")
     } catch (err) {
-      alert(err.message || "Failed to change password")
+      showToast("Something went wrong", err.message || "Failed to change password")
     } finally {
       setChangingPassword(false)
     }
@@ -112,7 +110,7 @@ const Settings = () => {
         </div>
 
         <h1 className="stitch-hero-title">
-          Account Settings
+          Account settings
         </h1>
 
         <p className="stitch-hero-desc">
@@ -123,52 +121,52 @@ const Settings = () => {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "2.5rem", marginBottom: "4rem" }}>
         {/* Profile Details */}
         <div style={{ background: "#ffffff", borderRadius: "16px", border: "1px solid rgba(0,0,0,0.08)", padding: "1.75rem", boxShadow: "0 2px 8px rgba(0,0,0,0.02)" }}>
-          <h2 style={{ fontSize: "18px", fontWeight: 700, margin: "0 0 4px", color: "#000" }}>
-            Personal Profile
+          <h2 style={{ fontSize: "18px", fontWeight: 700, margin: "0 0 4px", color: "var(--ink)" }}>
+            Personal profile
           </h2>
-          <p style={{ fontSize: "13px", color: "#5d5f5f", marginBottom: "1.5rem" }}>
+          <p style={{ fontSize: "13px", color: "var(--muted)", marginBottom: "1.5rem" }}>
             Your basic contact information used on invoices and delivery packages.
           </p>
 
           <form onSubmit={handleUpdateProfile} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
             <div>
-              <label style={{ fontSize: "12px", fontWeight: 700, textTransform: "uppercase", color: "#8c8e8e", display: "block", marginBottom: "4px" }}>
-                Full Name
+              <label style={{ fontSize: "12px", fontWeight: 700, color: "var(--faint)", display: "block", marginBottom: "4px" }}>
+                Full name
               </label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={e => setName(e.target.value)}
-                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e5e5e5", fontSize: "14px" }}
+                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "14px" }}
               />
             </div>
 
             <div>
-              <label style={{ fontSize: "12px", fontWeight: 700, textTransform: "uppercase", color: "#8c8e8e", display: "block", marginBottom: "4px" }}>
-                Registered Email
+              <label style={{ fontSize: "12px", fontWeight: 700, color: "var(--faint)", display: "block", marginBottom: "4px" }}>
+                Registered email
               </label>
               <input
                 type="email"
                 disabled
                 value={user?.email || ""}
-                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e5e5e5", fontSize: "14px", background: "#f4f4f5", color: "#71717a" }}
+                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "14px", background: "#f4f4f5", color: "#71717a" }}
               />
-              <span style={{ fontSize: "11px", color: "#8c8e8e", marginTop: "2px", display: "block" }}>
+              <span style={{ fontSize: "11px", color: "var(--faint)", marginTop: "2px", display: "block" }}>
                 Email address is verified and permanently linked to this account.
               </span>
             </div>
 
             <div>
-              <label style={{ fontSize: "12px", fontWeight: 700, textTransform: "uppercase", color: "#8c8e8e", display: "block", marginBottom: "4px" }}>
-                Phone Number
+              <label style={{ fontSize: "12px", fontWeight: 700, color: "var(--faint)", display: "block", marginBottom: "4px" }}>
+                Phone number
               </label>
               <input
                 type="tel"
                 placeholder="+91 98765 43210"
                 value={phone}
                 onChange={e => setPhone(e.target.value)}
-                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e5e5e5", fontSize: "14px" }}
+                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "14px" }}
               />
             </div>
 
@@ -178,36 +176,36 @@ const Settings = () => {
               className="stitch-checkout-btn"
               style={{ width: "100%", marginTop: "0.5rem" }}
             >
-              {savingProfile ? "Saving..." : "Save Profile Details"}
+              {savingProfile ? "Saving..." : "Save profile details"}
             </button>
           </form>
         </div>
 
         {/* Security & Password */}
         <div style={{ background: "#ffffff", borderRadius: "16px", border: "1px solid rgba(0,0,0,0.08)", padding: "1.75rem", boxShadow: "0 2px 8px rgba(0,0,0,0.02)" }}>
-          <h2 style={{ fontSize: "18px", fontWeight: 700, margin: "0 0 4px", color: "#000" }}>
+          <h2 style={{ fontSize: "18px", fontWeight: 700, margin: "0 0 4px", color: "var(--ink)" }}>
             Security &amp; Password
           </h2>
-          <p style={{ fontSize: "13px", color: "#5d5f5f", marginBottom: "1.5rem" }}>
+          <p style={{ fontSize: "13px", color: "var(--muted)", marginBottom: "1.5rem" }}>
             Ensure your account is protected with a strong, distinct password.
           </p>
 
           <form onSubmit={handleChangePassword} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
             <div>
-              <label style={{ fontSize: "12px", fontWeight: 700, textTransform: "uppercase", color: "#8c8e8e", display: "block", marginBottom: "4px" }}>
-                Current Password
+              <label style={{ fontSize: "12px", fontWeight: 700, color: "var(--faint)", display: "block", marginBottom: "4px" }}>
+                Current password
               </label>
               <input
                 type="password"
                 required
                 value={currentPassword}
                 onChange={e => setCurrentPassword(e.target.value)}
-                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e5e5e5", fontSize: "14px" }}
+                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "14px" }}
               />
             </div>
 
             <div>
-              <label style={{ fontSize: "12px", fontWeight: 700, textTransform: "uppercase", color: "#8c8e8e", display: "block", marginBottom: "4px" }}>
+              <label style={{ fontSize: "12px", fontWeight: 700, color: "var(--faint)", display: "block", marginBottom: "4px" }}>
                 New Password (Min 6 Characters)
               </label>
               <input
@@ -215,20 +213,20 @@ const Settings = () => {
                 required
                 value={newPassword}
                 onChange={e => setNewPassword(e.target.value)}
-                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e5e5e5", fontSize: "14px" }}
+                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "14px" }}
               />
             </div>
 
             <div>
-              <label style={{ fontSize: "12px", fontWeight: 700, textTransform: "uppercase", color: "#8c8e8e", display: "block", marginBottom: "4px" }}>
-                Confirm New Password
+              <label style={{ fontSize: "12px", fontWeight: 700, color: "var(--faint)", display: "block", marginBottom: "4px" }}>
+                Confirm new password
               </label>
               <input
                 type="password"
                 required
                 value={confirmPassword}
                 onChange={e => setConfirmPassword(e.target.value)}
-                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e5e5e5", fontSize: "14px" }}
+                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontSize: "14px" }}
               />
             </div>
 
@@ -238,15 +236,15 @@ const Settings = () => {
               className="stitch-checkout-btn"
               style={{ width: "100%", marginTop: "0.5rem" }}
             >
-              {changingPassword ? "Updating..." : "Change Password"}
+              {changingPassword ? "Updating..." : "Change password"}
             </button>
           </form>
         </div>
 
         {/* Notifications & Logout */}
-        <div style={{ gridColumn: "1 / -1", background: "#fafafa", borderRadius: "16px", padding: "1.75rem", border: "1px solid rgba(0,0,0,0.06)", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "1.5rem" }}>
+        <div style={{ gridColumn: "1 / -1", background: "var(--surface)", borderRadius: "16px", padding: "1.75rem", border: "1px solid rgba(0,0,0,0.06)", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "1.5rem" }}>
           <div>
-            <h3 style={{ fontSize: "16px", fontWeight: 700, margin: "0 0 4px" }}>Communication Preferences</h3>
+            <h3 style={{ fontSize: "16px", fontWeight: 700, margin: "0 0 4px" }}>Communication preferences</h3>
             <div style={{ display: "flex", gap: "1.5rem", marginTop: "8px", flexWrap: "wrap" }}>
               <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", color: "#18181b", cursor: "pointer" }}>
                 <input type="checkbox" checked={orderUpdates} onChange={e => setOrderUpdates(e.target.checked)} />
@@ -262,7 +260,7 @@ const Settings = () => {
           <button
             onClick={handleLogout}
             className="stitch-filter-pill"
-            style={{ color: "#b91c1c", borderColor: "#fecaca", padding: "0.6rem 1.4rem" }}
+            style={{ color: "var(--danger)", borderColor: "var(--danger-soft)", padding: "0.6rem 1.4rem" }}
           >
             <span className="material-symbols-outlined" style={{ fontSize: "16px" }}>logout</span>
             <span>Sign Out of ShopSphere</span>

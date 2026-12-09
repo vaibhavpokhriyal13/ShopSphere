@@ -1,6 +1,7 @@
 const fs = require("fs");
 const Product = require("../model/Product");
 const cloudinary = require("../config/cloudinary");
+const { escapeRegex, isValidId } = require("../utils/helpers");
 
 // Safe JSON parser helper for multipart/form-data inputs
 const safeParse = (val, fallback = []) => {
@@ -20,30 +21,28 @@ const safeParse = (val, fallback = []) => {
 const getProducts = async (req, res) => {
     try {
         const { category, search, sort } = req.query;
-        let query = {};
+        const query = {};
 
-        if (category && category !== "all") {
-            query.category = new RegExp(`^${category}$`, "i");
+        // Shoppers only see live products; admins see the full catalog.
+        if (req.user?.role !== "admin") {
+            query.status = { $nin: ["draft", "archived"] };
         }
 
-        if (search) {
-            query.$or = [
-                { name: { $regex: search, $options: "i" } },
-                { description: { $regex: search, $options: "i" } },
-                { brand: { $regex: search, $options: "i" } }
-            ];
+        if (typeof category === "string" && category && category !== "all") {
+            query.category = new RegExp(`^${escapeRegex(category)}$`, "i");
+        }
+
+        if (typeof search === "string" && search.trim()) {
+            const rx = new RegExp(escapeRegex(search.trim().slice(0, 100)), "i");
+            query.$or = [{ name: rx }, { description: rx }, { brand: rx }, { category: rx }];
         }
 
         let sortOption = { createdAt: -1 };
-        if (sort === "price-low") {
-            sortOption = { price: 1 };
-        } else if (sort === "price-high") {
-            sortOption = { price: -1 };
-        } else if (sort === "rating") {
-            sortOption = { rating: -1 };
-        }
+        if (sort === "price-low") sortOption = { price: 1 };
+        else if (sort === "price-high") sortOption = { price: -1 };
+        else if (sort === "rating") sortOption = { rating: -1 };
 
-        const products = await Product.find(query).sort(sortOption);
+        const products = await Product.find(query).select("-reviews").sort(sortOption);
         res.status(200).json(products);
     } catch (error) {
         console.error("Error fetching products:", error);
@@ -56,6 +55,9 @@ const getProducts = async (req, res) => {
 // @access Public
 const getProductById = async (req, res) => {
     try {
+        if (!isValidId(req.params.id)) {
+            return res.status(404).json({ message: "Product not found" });
+        }
         const product = await Product.findById(req.params.id);
         if (product) {
             res.status(200).json(product);
@@ -84,6 +86,13 @@ const createProduct = async (req, res) => {
             }
         }
 
+        if (!body.name || !body.description || !body.category || body.price === undefined || body.price === "" || !finalImageUrl) {
+            return res.status(400).json({ message: "Name, description, category, price and an image are required" });
+        }
+        if (!(Number(body.price) >= 0)) {
+            return res.status(400).json({ message: "Price must be a positive number" });
+        }
+
         const features = safeParse(body.features, []);
         const specifications = safeParse(body.specifications, []);
         const whatsInTheBox = safeParse(body.whatsInTheBox, []);
@@ -103,8 +112,8 @@ const createProduct = async (req, res) => {
             images: Array.isArray(images) && images.length > 0 ? images : [finalImageUrl].filter(Boolean),
             category: body.category,
             countInStock: body.countInStock !== undefined ? Number(body.countInStock) : 0,
-            rating: body.rating !== undefined ? Number(body.rating) : 4.8,
-            numReviews: body.numReviews !== undefined ? Number(body.numReviews) : 0,
+            rating: 0,
+            numReviews: 0,
             features,
             specifications,
             whatsInTheBox,
@@ -238,23 +247,39 @@ const deleteProduct = async (req, res) => {
 // @access Private
 const reviewProduct = async (req, res) => {
     try {
-        const { rating, comment } = req.body || {};
-        const product = await Product.findById(req.params.id);
-        if (product) {
-            const review = {
-                user: req.user?._id,
-                name: req.user?.name || "Verified Customer",
-                rating: Number(rating) || 5,
-                comment: comment || "Excellent product!"
-            };
-            product.reviews.unshift(review);
-            product.numReviews = product.reviews.length;
-            product.rating = Number((product.reviews.reduce((acc, item) => item.rating + acc, 0) / product.reviews.length).toFixed(1));
-            await product.save();
-            res.status(201).json({ message: "Review added successfully", reviews: product.reviews });
-        } else {
-            res.status(404).json({ message: "Product not found" });
+        const rating = Number(req.body?.rating);
+        const comment = String(req.body?.comment || "").trim().slice(0, 2000);
+        if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+            return res.status(400).json({ message: "Rating must be a whole number from 1 to 5" });
         }
+        if (comment.length < 3) {
+            return res.status(400).json({ message: "Please write a short comment with your review" });
+        }
+        if (!isValidId(req.params.id)) {
+            return res.status(404).json({ message: "Product not found" });
+        }
+
+        const product = await Product.findById(req.params.id);
+        if (!product) {
+            return res.status(404).json({ message: "Product not found" });
+        }
+
+        const existing = product.reviews.find((r) => r.user?.toString() === req.user._id.toString());
+        if (existing) {
+            existing.rating = rating;
+            existing.comment = comment;
+        } else {
+            product.reviews.unshift({ user: req.user._id, name: req.user.name, rating, comment });
+        }
+        product.numReviews = product.reviews.length;
+        product.rating = Number((product.reviews.reduce((acc, item) => item.rating + acc, 0) / product.reviews.length).toFixed(1));
+        await product.save();
+        res.status(existing ? 200 : 201).json({
+            message: existing ? "Your review was updated" : "Review added",
+            reviews: product.reviews,
+            rating: product.rating,
+            numReviews: product.numReviews
+        });
     } catch (error) {
         console.error("Error adding review:", error);
         res.status(500).json({ message: "Internal server error" });

@@ -48,7 +48,7 @@ const Register = () => {
   }
 
   const handleGoogleLogin = () => {
-    showToast("Feature Coming Soon", "Google Sign-In is coming soon! Please register using your email & password.")
+    showToast("Feature coming soon", "Google Sign-In is coming soon! Please register using your email & password.")
   }
 
   return (
@@ -60,7 +60,7 @@ const Register = () => {
             {/* Brand Anchor */}
             <div>
               <Link to="/" className="stitch-auth-brand">
-                SHOPSPHERE
+                ShopSphere
               </Link>
             </div>
 
@@ -68,7 +68,7 @@ const Register = () => {
               <>
                 {/* Title Block */}
                 <div style={{ marginBottom: "2rem" }}>
-                  <h2 className="stitch-auth-heading">Create Account</h2>
+                  <h2 className="stitch-auth-heading">Create account</h2>
                   <p className="stitch-auth-subheading">
                     Join the collective for private drops and global tracking.
                   </p>
@@ -76,7 +76,7 @@ const Register = () => {
 
                 {/* Error Banner */}
                 {(error || localMsg) && (
-                  <div style={{ background: "#fee2e2", color: "#dc2626", padding: "0.75rem 1rem", borderRadius: "8px", fontSize: "14px", marginBottom: "1.5rem" }}>
+                  <div style={{ background: "var(--danger-soft)", color: "var(--danger)", padding: "0.75rem 1rem", borderRadius: "8px", fontSize: "14px", marginBottom: "1.5rem" }}>
                     {error || localMsg}
                   </div>
                 )}
@@ -85,7 +85,7 @@ const Register = () => {
                 <form onSubmit={handleRegister}>
                   <div className="stitch-auth-field">
                     <label className="stitch-auth-label" htmlFor="name">
-                      FULL NAME
+                      Full name
                     </label>
                     <input
                       id="name"
@@ -101,7 +101,7 @@ const Register = () => {
 
                   <div className="stitch-auth-field">
                     <label className="stitch-auth-label" htmlFor="email">
-                      EMAIL
+                      Email
                     </label>
                     <input
                       id="email"
@@ -117,7 +117,7 @@ const Register = () => {
 
                   <div className="stitch-auth-field">
                     <label className="stitch-auth-label" htmlFor="password">
-                      PASSWORD
+                      Password
                     </label>
                     <div className="stitch-auth-input-wrap">
                       <input
@@ -145,7 +145,7 @@ const Register = () => {
                   </div>
 
                   <button type="submit" disabled={loading} className="stitch-auth-submit-btn">
-                    {loading ? "CREATING..." : "CREATE ACCOUNT"}
+                    {loading ? "Creating..." : "Create account"}
                   </button>
                 </form>
 
@@ -181,7 +181,7 @@ const Register = () => {
                         fill="#EA4335"
                       />
                     </svg>
-                    CONTINUE WITH GOOGLE
+                    Continue with Google
                   </button>
                 </div>
 
@@ -193,14 +193,14 @@ const Register = () => {
               /* Step 2: OTP Verification */
               <div>
                 <div style={{ marginBottom: "2rem" }}>
-                  <h2 className="stitch-auth-heading">Verify Email</h2>
+                  <h2 className="stitch-auth-heading">Verify email</h2>
                   <p className="stitch-auth-subheading">
                     We sent a 6-digit verification code to <strong>{formData.email}</strong>.
                   </p>
                 </div>
 
                 {(error || localMsg) && (
-                  <div style={{ background: "#fee2e2", color: "#dc2626", padding: "0.75rem 1rem", borderRadius: "8px", fontSize: "14px", marginBottom: "1.5rem" }}>
+                  <div style={{ background: "var(--danger-soft)", color: "var(--danger)", padding: "0.75rem 1rem", borderRadius: "8px", fontSize: "14px", marginBottom: "1.5rem" }}>
                     {error || localMsg}
                   </div>
                 )}
@@ -208,7 +208,7 @@ const Register = () => {
                 <form onSubmit={handleVerifyOTP}>
                   <div className="stitch-auth-field">
                     <label className="stitch-auth-label" htmlFor="otp">
-                      ENTER OTP CODE
+                      Enter OTP code
                     </label>
                     <input
                       id="otp"
@@ -220,13 +220,13 @@ const Register = () => {
                       onChange={(e) => setOtp(e.target.value)}
                       placeholder="• • • • • •"
                       className="stitch-auth-input"
-                      style={{ letterSpacing: "0.2em", fontSize: "18px", textAlign: "center" }}
+                      style={{ letterSpacing: "0.005em", fontSize: "18px", textAlign: "center" }}
                     />
 
                   </div>
 
                   <button type="submit" disabled={loading} className="stitch-auth-submit-btn">
-                    {loading ? "VERIFYING..." : "VERIFY & CONTINUE"}
+                    {loading ? "Verifying..." : "Verify and continue"}
                   </button>
                 </form>
 
@@ -234,9 +234,9 @@ const Register = () => {
                   Didn't receive code?{" "}
                   <button
                     onClick={() => setLocalMsg("New code resent!")}
-                    style={{ background: "none", border: "none", color: "#000", fontWeight: 700, textDecoration: "underline", cursor: "pointer" }}
+                    style={{ background: "none", border: "none", color: "var(--ink)", fontWeight: 700, textDecoration: "underline", cursor: "pointer" }}
                   >
-                    Resend Code
+                    Resend code
                   </button>
                 </div>
               </div>
@@ -252,7 +252,7 @@ const Register = () => {
           <div className="stitch-glass-showcase-card">
             <span
               className="material-symbols-outlined"
-              style={{ fontSize: "48px", color: "#000000", marginBottom: "1.5rem" }}
+              style={{ fontSize: "48px", color: "var(--ink)", marginBottom: "1.5rem" }}
             >
               diamond
             </span>
@@ -265,13 +265,13 @@ const Register = () => {
 
             <div className="stitch-showcase-mockup-bar">
               <div className="stitch-showcase-mock-icon">
-                <span className="material-symbols-outlined" style={{ fontSize: "24px", color: "#5d5f5f" }}>
+                <span className="material-symbols-outlined" style={{ fontSize: "24px", color: "var(--muted)" }}>
                   card_membership
                 </span>
               </div>
               <div style={{ flexGrow: 1 }}>
-                <div style={{ height: "14px", width: "70%", backgroundColor: "#e2e2e2", borderRadius: "4px", marginBottom: "8px" }} />
-                <div style={{ height: "10px", width: "40%", backgroundColor: "#cfc4c5", borderRadius: "4px" }} />
+                <div style={{ height: "14px", width: "70%", backgroundColor: "var(--line)", borderRadius: "4px", marginBottom: "8px" }} />
+                <div style={{ height: "10px", width: "40%", backgroundColor: "var(--line-strong)", borderRadius: "4px" }} />
               </div>
             </div>
           </div>

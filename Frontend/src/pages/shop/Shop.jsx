@@ -2,17 +2,20 @@ import React, { useState, useEffect, useMemo, useRef } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import { Link, useSearchParams } from "react-router-dom"
 import { mockCategories } from "../../data/products"
+import { inCategory, categoryName } from "../../data/categories"
 import {
   fetchProducts,
   selectAllProducts,
-  selectProductsLoading
+  selectProductsLoading,
+  selectProductsError
 } from "../../redux/slices/productSlice"
 import ProductCard from "../../components/product/ProductCard"
 import { ProductSkeletonGrid } from "../../components/product/ProductSkeleton"
+import ProductsError from "../../components/product/ProductsError"
 import "../../styles/pages.css"
 
 const COLOR_OPTIONS = [
-  { id: "all", label: "All Colors" },
+  { id: "all", label: "All colors" },
   { id: "black", label: "Matte Black" },
   { id: "grey", label: "Slate Grey" },
   { id: "titanium", label: "Raw Titanium" },
@@ -20,7 +23,7 @@ const COLOR_OPTIONS = [
 ]
 
 const FEATURE_OPTIONS = [
-  { id: "all", label: "All Features" },
+  { id: "all", label: "All features" },
   { id: "waterproof", label: "Waterproof" },
   { id: "lightweight", label: "Lightweight" },
   { id: "anc", label: "Noise Cancelling" },
@@ -28,7 +31,7 @@ const FEATURE_OPTIONS = [
 ]
 
 const PRICE_OPTIONS = [
-  { id: "all", label: "All Prices", max: Infinity },
+  { id: "all", label: "All prices", max: Infinity },
   { id: "3000", label: "Under ₹3,000", max: 3000 },
   { id: "5000", label: "Under ₹5,000", max: 5000 },
   { id: "10000", label: "Under ₹10,000", max: 10000 },
@@ -39,7 +42,7 @@ const SORT_OPTIONS = [
   { id: "new", label: "Featured" },
   { id: "price-low", label: "Price: Low to High" },
   { id: "price-high", label: "Price: High to Low" },
-  { id: "rating", label: "Highest Rated" }
+  { id: "rating", label: "Highest rated" }
 ]
 
 const Shop = () => {
@@ -62,6 +65,8 @@ const Shop = () => {
   const [openDropdown, setOpenDropdown] = useState(null)
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false)
   const filterBarRef = useRef(null)
+
+  const productsError = useSelector(selectProductsError)
 
   useEffect(() => {
     dispatch(fetchProducts())
@@ -104,7 +109,7 @@ const Shop = () => {
       list = list.filter((p) => {
         const name = (p.name || "").toLowerCase()
         const brand = (p.brand || "").toLowerCase()
-        const category = (p.category || "").toLowerCase()
+        const category = `${p.category || ""} ${categoryName(p.category)}`.toLowerCase()
         const subtitle = (p.subtitle || "").toLowerCase()
         const desc = (p.description || "").toLowerCase()
         const feats = (p.features || []).join(" ").toLowerCase()
@@ -115,7 +120,7 @@ const Shop = () => {
     // Category filter from URL params
     if (categoryParam !== "all") {
       list = list.filter(
-        (p) => p.category && p.category.toLowerCase() === categoryParam.toLowerCase()
+        (p) => inCategory(p, categoryParam)
       )
     }
 
@@ -213,7 +218,7 @@ const Shop = () => {
         </nav>
 
         <div className="stitch-catalog-eyebrow">
-          {searchParam ? "SEARCH RESULTS" : categoryParam !== "all" ? "CURATED COLLECTION" : "SHOPSPHERE COLLECTION"}
+          {searchParam ? "Search results" : categoryParam !== "all" ? "Curated collection" : "ShopSphere collection"}
         </div>
 
         <h1 className="stitch-hero-title">
@@ -221,7 +226,7 @@ const Shop = () => {
             ? `Results for "${searchParam}"`
             : categoryParam !== "all"
             ? categoryLabel
-            : "Get Inspired"}
+            : "Get inspired"}
         </h1>
 
         <p className="stitch-hero-desc">
@@ -387,7 +392,7 @@ const Shop = () => {
           <div className="stitch-filter-group-right">
             {/* Dynamic Product Count */}
             <div className="stitch-product-count-badge">
-              {filteredProducts.length} {filteredProducts.length === 1 ? "PRODUCT" : "PRODUCTS"}
+              {filteredProducts.length} {filteredProducts.length === 1 ? "product" : "products"}
             </div>
 
             {/* SORT PILL */}
@@ -435,7 +440,7 @@ const Shop = () => {
         <button
           onClick={() => setIsMobileFilterOpen(true)}
           className="stitch-filter-pill"
-          style={{ flexGrow: 1, justifyContent: "center" }}
+          style={{ flex: "1 1 0", minWidth: 0, justifyContent: "center" }}
         >
           <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>
             tune
@@ -447,12 +452,12 @@ const Shop = () => {
           {filteredProducts.length} items
         </div>
 
-        <div className="stitch-sort-pill" style={{ flexGrow: 1, justifyContent: "center" }}>
-          <span>Sort</span>
-          <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>
+        <label className="stitch-sort-pill stitch-sort-pill-mobile">
+          <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: "18px" }}>
             sort
           </span>
           <select
+            aria-label="Sort products"
             className="stitch-filter-pill-select"
             value={selectedSort}
             onChange={(e) => setSelectedSort(e.target.value)}
@@ -463,15 +468,17 @@ const Shop = () => {
               </option>
             ))}
           </select>
-        </div>
+        </label>
       </div>
 
       {/* Grid / Skeletons / Empty State */}
       {loading ? (
         <ProductSkeletonGrid count={8} />
+      ) : productsError ? (
+        <ProductsError />
       ) : filteredProducts.length === 0 ? (
         <div className="stitch-empty-cart">
-          <span className="material-symbols-outlined stitch-empty-icon" style={{ fontSize: "48px", color: "#8c8e8e" }}>
+          <span className="material-symbols-outlined stitch-empty-icon" style={{ fontSize: "48px", color: "var(--faint)" }}>
             search_off
           </span>
           <h2 className="stitch-empty-title">
