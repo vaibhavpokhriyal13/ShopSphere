@@ -14,6 +14,7 @@ Frontend/dist-ssr/
 !.env.example
 Backend/.env
 Backend/.env.*
+!Backend/.env.example
 Frontend/.env
 Frontend/.env.*
 
