@@ -15,6 +15,18 @@ ShopSphere is a full-stack, production-grade MERN e-commerce platform engineered
 🌐 **Live Storefront**: [https://frontend-liart-eight-37.vercel.app/](https://frontend-liart-eight-37.vercel.app/)  
 ⚡ **API Endpoint**: [https://shopsphere-3xp5.onrender.com/](https://shopsphere-3xp5.onrender.com/)
 
+### 🔑 Try it without signing up
+
+The live store needs you to be signed in. To look around without creating an account, use the shared demo account, or click **Explore with the demo account** on the login page.
+
+| Email | Password |
+| :--- | :--- |
+| `demo@shopsphere.com` | `demo1234` |
+
+With the demo account you can browse the catalog, filter and search, fill the bag, save a wishlist and chat with the AI assistant. Because everyone shares it, the demo account can't place orders, post reviews, or change its profile, password, addresses or payment preferences. Create a free account to try checkout.
+
+> The backend creates the demo account automatically on startup. Set `DEMO_ENABLED=false` in `Backend/.env` to turn it off.
+
 ---
 
 ## ✨ Key Features
@@ -139,6 +151,9 @@ EMAIL_PASS=your_email_app_password
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
+
+# Public demo account (set to false to turn it off)
+DEMO_ENABLED=true
 ```
 
 ### 5. Seed the Product Catalog
