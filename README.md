@@ -42,7 +42,7 @@ With the demo account you can browse the catalog, filter and search, fill the ba
 - **Natural Language Shopping Assistant**: Conversational product discovery, technical spec breakdowns, and personalized gift recommendations.
 - **Interactive Product Cards in Chat**: Recommendations render with photos, live prices, and instant `+ Bag` actions directly inside the chat.
 - **Automated Order Tracking**: Look up real-time delivery status, tracking numbers, and Bluedart Express Air couriers.
-- **Automated Order Cancellation**: Instant cancellation and refund triggers for pending orders.
+- **Order Cancellation on Request**: Signed-in customers can ask the assistant to cancel one of their own orders by its order ID while it is still pending or processing. Stock is returned and paid orders are marked for refund. The assistant never cancels anything unless the customer names the order.
 - **Store Policy Expert**: Answers instant queries on 7-Day Returns, 3-Year Warranty, and Pan-India Delivery.
 
 ### 💳 Checkout & Payments
