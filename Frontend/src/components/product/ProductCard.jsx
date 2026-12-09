@@ -149,12 +149,12 @@ const ProductCard = ({ product, index = 0 }) => {
           )}
         </div>
 
-        {/* Add to Bag Action */}
+        {/* Add to bag Action */}
         <button
           type="button"
           onClick={handleAddToCart}
           className={`stitch-card-add-btn ${added ? "added" : ""}`}
-          title="Add to Bag"
+          title="Add to bag"
         >
           <span className="material-symbols-outlined" style={{ fontSize: "16px" }}>
             {added ? "check" : "shopping_bag"}

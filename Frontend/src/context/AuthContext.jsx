@@ -57,6 +57,7 @@ export const AuthProvider = ({ children }) => {
           name: userObj.name || email.split("@")[0],
           email: userObj.email || email,
           role: userObj.role || "user",
+          isDemo: Boolean(userObj.isDemo),
           phone: userObj.phone || ""
         }
         dispatch(setCredentialsAction({ user: parsedUser, token: tokenVal }))
@@ -98,6 +99,7 @@ export const AuthProvider = ({ children }) => {
           name: userObj.name || credentials.email.split("@")[0],
           email: userObj.email || credentials.email,
           role: userObj.role || "user",
+          isDemo: Boolean(userObj.isDemo),
           phone: userObj.phone || ""
         }
         dispatch(setCredentialsAction({ user: parsedUser, token: tokenVal }))

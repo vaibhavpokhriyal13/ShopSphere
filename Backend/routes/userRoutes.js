@@ -1,6 +1,9 @@
 const express = require("express");
 const router = express.Router();
 const { protect } = require("../middleware/authMiddleware");
+const { blockDemo } = require("../utils/demo");
+
+const demoReadOnly = blockDemo("The demo account can't change account details. Create a free account to save your own.");
 const {
     getUserProfile,
     updateUserProfile,
@@ -22,27 +25,27 @@ const {
 // Profile & Password
 router.route("/profile")
     .get(protect, getUserProfile)
-    .put(protect, updateUserProfile);
+    .put(protect, demoReadOnly, updateUserProfile);
 
 router.route("/change-password")
-    .put(protect, changePassword);
+    .put(protect, demoReadOnly, changePassword);
 
 // Addresses
 router.route("/addresses")
     .get(protect, getAddresses)
-    .post(protect, addAddress);
+    .post(protect, demoReadOnly, addAddress);
 
 router.route("/addresses/:id")
-    .put(protect, updateAddress)
-    .delete(protect, deleteAddress);
+    .put(protect, demoReadOnly, updateAddress)
+    .delete(protect, demoReadOnly, deleteAddress);
 
 router.route("/addresses/:id/default")
-    .put(protect, setDefaultAddress);
+    .put(protect, demoReadOnly, setDefaultAddress);
 
 // Payment Preferences
 router.route("/payment-preferences")
     .get(protect, getPaymentPreferences)
-    .put(protect, updatePaymentPreferences);
+    .put(protect, demoReadOnly, updatePaymentPreferences);
 
 // Wishlist
 router.route("/wishlist")

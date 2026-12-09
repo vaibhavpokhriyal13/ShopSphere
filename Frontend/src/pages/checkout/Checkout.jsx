@@ -669,9 +669,15 @@ const Checkout = () => {
             </div>
 
             {/* Complete Purchase Button */}
+            {user?.isDemo && (
+              <p role="note" style={{ fontSize: "14px", color: "var(--muted)", background: "var(--line)", padding: "0.75rem 1rem", borderRadius: "var(--radius-sm)", margin: "0 0 0.75rem" }}>
+                You're using the demo account, so orders can't be placed.{" "}
+                <Link to="/register" style={{ color: "var(--ink)", fontWeight: 600 }}>Create a free account</Link> to check out.
+              </p>
+            )}
             <button
               type="button"
-              disabled={isSubmitting}
+              disabled={isSubmitting || user?.isDemo}
               onClick={handleSubmit}
               className="stitch-complete-btn"
             >

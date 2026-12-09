@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "../../context/AuthContext"
 import { useToast } from "../../context/ToastContext"
+import { DEMO_EMAIL, DEMO_PASSWORD } from "../../utils/demo"
 import "../../styles/auth.css"
 
 const Login = () => {
@@ -40,12 +41,11 @@ const Login = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
   }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
+  const signIn = async (credentials) => {
     setLocalError("")
     setOtpMsg("")
     try {
-      const loggedUser = await login(formData)
+      const loggedUser = await login(credentials)
       const target = redirectUrl && redirectUrl !== "/login" && redirectUrl !== "/register" ? redirectUrl : "/"
       if (loggedUser.role === "admin" && target === "/") {
         navigate("/admin", { replace: true })
@@ -59,6 +59,16 @@ const Login = () => {
         setNeedsVerification(true)
       }
     }
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    signIn(formData)
+  }
+
+  const handleDemoLogin = () => {
+    setFormData({ email: DEMO_EMAIL, password: DEMO_PASSWORD })
+    signIn({ email: DEMO_EMAIL, password: DEMO_PASSWORD })
   }
 
   const handleVerifyOTP = async (e) => {
@@ -129,6 +139,30 @@ const Login = () => {
               <div style={{ background: "var(--success-soft)", color: "var(--success)", padding: "0.75rem 1rem", borderRadius: "8px", fontSize: "14px", marginBottom: "1.5rem" }}>
                 {otpMsg}
               </div>
+            )}
+
+            {/* Public demo account */}
+            {!needsVerification && (
+              <section className="stitch-auth-demo" aria-labelledby="demo-heading">
+                <h3 id="demo-heading" className="stitch-auth-demo-title">Just looking around?</h3>
+                <p className="stitch-auth-demo-text">
+                  Use the shared demo account to browse the store, fill a bag and try the AI assistant.
+                  Checkout and account changes are turned off for it.
+                </p>
+                <dl className="stitch-auth-demo-creds">
+                  <div>
+                    <dt>Email</dt>
+                    <dd>{DEMO_EMAIL}</dd>
+                  </div>
+                  <div>
+                    <dt>Password</dt>
+                    <dd>{DEMO_PASSWORD}</dd>
+                  </div>
+                </dl>
+                <button type="button" onClick={handleDemoLogin} disabled={loading} className="stitch-auth-demo-btn">
+                  {loading ? "Signing in..." : "Explore with the demo account"}
+                </button>
+              </section>
             )}
 
             {/* If user needs OTP verification */}

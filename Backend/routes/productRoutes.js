@@ -9,6 +9,7 @@ const upload = multer({
 });
 
 const { protect, optionalAuth } = require("../middleware/authMiddleware");
+const { blockDemo } = require("../utils/demo");
 const { admin } = require("../middleware/adminMiddleware");
 
 const {
@@ -29,6 +30,6 @@ router.route("/:id")
     .put(protect, admin, upload.single("image"), updateProduct)
     .delete(protect, admin, deleteProduct);
 
-router.route("/:id/review").post(protect, reviewProduct);
+router.route("/:id/review").post(protect, blockDemo("Reviews can't be posted from the demo account. Create a free account to leave one."), reviewProduct);
 
 module.exports = router;

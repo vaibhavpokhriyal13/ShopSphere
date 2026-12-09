@@ -5,6 +5,7 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 const connectDB = require("./config/db");
+const { ensureDemoUser } = require("./utils/demo");
 
 const REQUIRED_ENV = ["MONGODB_URI", "JWT_SECRET"];
 const missing = REQUIRED_ENV.filter((key) => !process.env[key]);
@@ -13,7 +14,7 @@ if (missing.length) {
     process.exit(1);
 }
 
-connectDB();
+connectDB().then(ensureDemoUser);
 
 const app = express();
 app.set("trust proxy", 1);

@@ -5,6 +5,7 @@ const bcrypt = require("bcryptjs");
 
 const sendEmail = require("../utils/sendEmail");
 const { EMAIL_RE, normalizeEmail } = require("../utils/helpers");
+const { DEMO_EMAIL, demoEnabled, isDemoUser, ensureDemoUser } = require("../utils/demo");
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const MAX_OTP_ATTEMPTS = 5;
@@ -24,6 +25,7 @@ const publicUser = (user, withToken = false) => ({
     phone: user.phone || "",
     role: user.role,
     isVerified: user.isVerified,
+    ...(isDemoUser(user) ? { isDemo: true } : {}),
     ...(withToken ? { token: generateToken(user._id) } : {})
 });
 
@@ -183,6 +185,10 @@ const loginUser = async (req, res) => {
     }
 
     try {
+        if (email === DEMO_EMAIL) {
+            if (!demoEnabled()) return res.status(401).json({ message: "The demo account is turned off" });
+            await ensureDemoUser();
+        }
         const user = await User.findOne({ email });
         const valid = user && await bcrypt.compare(String(password), user.password);
         if (!valid) {
