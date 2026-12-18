@@ -4,6 +4,13 @@ const Order = require("../model/order");
 const { escapeRegex, isValidId } = require("../utils/helpers");
 
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.6-flash";
+// Used when the main model is overloaded or too slow.
+const GEMINI_BACKUP_MODEL = "gemini-flash-lite-latest";
+const GEMINI_CALL_TIMEOUT_MS = 12000;
+const GEMINI_TOTAL_TIMEOUT_MS = 35000;
+// After the main model fails, go straight to the backup for a while instead of making every customer wait.
+const GEMINI_COOLDOWN_MS = 5 * 60 * 1000;
+let mainModelRetryAt = 0;
 const MAX_TOOL_ROUNDS = 4;
 
 // Google Gemini Function Declarations (Tools)
@@ -498,11 +505,27 @@ Refusal template: "I am the dedicated ShopSphere Concierge. I am exclusively tra
 4. REAL CATALOG DATA: Use the provided function tools to retrieve real product and order data. Currency is always Indian Rupees (₹ / INR).
 5. Customer status: ${reqUser ? `Logged in as ${reqUser.name} (${reqUser.email})` : "Browsing as Guest"}.`;
 
-    const model = genAI.getGenerativeModel({
-      model: GEMINI_MODEL,
-      systemInstruction,
-      tools: GEMINI_TOOLS
-    });
+    // Try the main model, then the backup. Once a model fails it is skipped for the rest of the request.
+    const modelNames = [...new Set([GEMINI_MODEL, GEMINI_BACKUP_MODEL])];
+    if (modelNames.length > 1 && Date.now() < mainModelRetryAt) modelNames.shift();
+    const deadline = Date.now() + GEMINI_TOTAL_TIMEOUT_MS;
+    const generate = async (contents) => {
+      for (;;) {
+        const remaining = deadline - Date.now();
+        if (remaining <= 0) throw new Error("Gemini took too long to respond");
+        try {
+          const model = genAI.getGenerativeModel(
+            { model: modelNames[0], systemInstruction, tools: GEMINI_TOOLS },
+            { timeout: Math.min(GEMINI_CALL_TIMEOUT_MS, remaining) }
+          );
+          return await model.generateContent({ contents });
+        } catch (err) {
+          if (modelNames.length === 1) throw err;
+          mainModelRetryAt = Date.now() + GEMINI_COOLDOWN_MS;
+          console.warn(`${modelNames.shift()} failed, trying ${modelNames[0]}:`, err.message || err);
+        }
+      }
+    };
 
     // Format conversation history for Gemini (must start with user role)
     const chatHistory = [];
@@ -522,10 +545,10 @@ Refusal template: "I am the dedicated ShopSphere Concierge. I am exclusively tra
       }
     }
 
-    const chat = model.startChat({ history: chatHistory });
     const lastUserMessage = messages[messages.length - 1]?.content || "";
+    const contents = [...chatHistory, { role: "user", parts: [{ text: lastUserMessage }] }];
 
-    let result = await chat.sendMessage(lastUserMessage);
+    let result = await generate(contents);
     let suggestedProducts = [];
     let cartAction = null;
 
@@ -544,9 +567,14 @@ Refusal template: "I am the dedicated ShopSphere Concierge. I am exclusively tra
         if (call.name === "add_to_cart_action" && toolResult.success) {
           cartAction = toolResult.product;
         }
-        responses.push({ functionResponse: { name: call.name, response: toolResult } });
+        responses.push({
+          functionResponse: { ...(call.id ? { id: call.id } : {}), name: call.name, response: toolResult }
+        });
       }
-      result = await chat.sendMessage(responses);
+      // Tool results go back as a "user" turn: the SDK's chat helper sends role "function", which the API
+      // now rejects. The model's own turn is passed back untouched so its thought signatures survive.
+      contents.push(result.response.candidates[0].content, { role: "user", parts: responses });
+      result = await generate(contents);
     }
 
     const seen = new Set();
