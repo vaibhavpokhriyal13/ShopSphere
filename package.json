@@ -8,7 +8,7 @@
     "frontend": "cd Frontend && npm run dev",
     "backend": "cd Backend && npm run dev",
     "build": "cd Frontend && npm run build",
-    "install-all": "cd Backend && npm install && cd Frontend && npm install"
+    "install-all": "npm install && npm --prefix Backend install && npm --prefix Frontend install"
   },
   "author": "",
   "license": "ISC",
